@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодний таймер</title>
+<meta name="theme-color" content="#040714">
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+
+<style>
+  :root{
+    --accent:#6ee7ff;
+    --accent2:#a78bfa;
+    --glow:rgba(110,231,255,.55);
+    --glow2:rgba(167,139,250,.45);
+    --bg1:#040714;
+    --bg2:#0a1230;
+    --bg3:#1a0b2e;
+    --card:rgba(14,22,48,.56);
+    --stroke:rgba(150,190,255,.22);
+    --text:#eaf1ff;
+    --muted:#9fb0d6;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 800px at 15% -10%, var(--bg3), transparent 60%),
+      radial-gradient(1000px 700px at 110% 10%, var(--bg2), transparent 60%),
+      linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    transition:background .8s ease;
+  }
+
+  /* ===== ФОН ===== */
+  #bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  #bg::before{
+    content:"";
+    position:absolute;
+    inset:-15%;
+    background:
+      radial-gradient(600px 420px at 22% 28%, var(--glow2), transparent 62%),
+      radial-gradient(720px 520px at 78% 20%, var(--glow), transparent 62%),
+      radial-gradient(900px 600px at 50% 105%, rgba(255,255,255,.06), transparent 60%);
+    filter:blur(46px);
+    opacity:.55;
+    animation:drift 20s ease-in-out infinite alternate;
+  }
+  #bg::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.55), transparent),
+      radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.45), transparent),
+      radial-gradient(1.2px 1.2px at 34% 72%, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 88% 64%, rgba(255,255,255,.4), transparent),
+      radial-gradient(1px 1px at 58% 36%, rgba(255,255,255,.35), transparent);
+    opacity:.7;
+  }
+  @keyframes drift{
+    0%{transform:translate3d(-1.5%, -1%, 0) scale(1)}
+    100%{transform:translate3d(1.5%, 1%, 0) scale(1.06)}
+  }
+
+  /* ===== СНЕГ ===== */
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+  /* ===== СЦЕНА ===== */
+  #stage{
+    position:relative;
+    z-index:2;
+    height:100%;
+    display:grid;
+    place-items:center;
+    padding:20px;
+  }
+
+  /* ===== КАРТОЧКА ===== */
+  .card{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    padding:26px 26px 22px;
+    border-radius:24px;
+    background:var(--card);
+    border:1px solid var(--stroke);
+    backdrop-filter:blur(16px) saturate(125%);
+    -webkit-backdrop-filter:blur(16px) saturate(125%);
+    box-shadow:
+      0 30px 90px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.07);
+    max-width:min(94vw, 760px);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .card[hidden]{display:none}
+
+  /* гирлянда */
+  .garland{
+    position:absolute;
+    top:-19px;
+    left:5%;
+    width:90%;
+    height:32px;
+    overflow:visible;
+    pointer-events:none;
+    filter:drop-shadow(0 0 8px var(--glow));
+  }
+
+  /* ===== КОЛЬЦО + ТАЙМЕР ===== */
+  .ring-wrap{
+    position:relative;
+    width:min(620px, 86vw, 66vh);
+    aspect-ratio:1/1;
+    display:grid;
+    place-items:center;
+    container-type:inline-size;
+  }
+  .ring{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    transform:rotate(-90deg);
+    pointer-events:none;
+  }
+  .ring-bg{fill:none;stroke:rgba(255,255,255,.09);stroke-width:2.2}
+  .ring-fg{
+    fill:none;
+    stroke:url(#ringGrad);
+    stroke-width:2.8;
+    stroke-linecap:round;
+    filter:drop-shadow(0 0 10px var(--glow));
+    transition:stroke-dashoffset .35s linear;
+  }
+  .ring-spark{
+    fill:#fff;
+    filter:drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 14px var(--accent));
+  }
+
+  .timer{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    gap:clamp(2px, 1.3cqw, 12px);
+    user-select:none;
+    max-width:82%;
+  }
+  .unit{display:flex;flex-direction:column;align-items:center;min-width:0}
+  .unit span{
+    font-variant-numeric:tabular-nums;
+    font-weight:800;
+    font-size:clamp(1.5rem, 7.2cqw, 3.9rem);
+    line-height:1;
+    letter-spacing:.01em;
+    color:var(--text);
+    text-shadow:
+      0 0 16px var(--glow),
+      0 0 44px var(--glow2);
+    transition:color .6s ease, text-shadow .6s ease;
+    white-space:nowrap;
+  }
+  .unit small{
+    margin-top:clamp(4px, 1.1cqw, 9px);
+    font-size:clamp(.5rem, 1.55cqw, .82rem);
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .sep{
+    font-size:clamp(1rem, 5.1cqw, 2.7rem);
+    font-weight:700;
+    line-height:1;
+    color:var(--muted);
+    transform:translateY(clamp(4px, 1.2cqw, 12px));
+    opacity:.75;
+    animation:colonBlink 1s steps(2, start) infinite;
+  }
+  @keyframes colonBlink{50%{opacity:.25}}
+
+  @supports not (container-type: inline-size){
+    .unit span{font-size:clamp(1.3rem, 4.6vw, 3.6rem)}
+    .unit small{font-size:clamp(.5rem, 1.2vw, .78rem)}
+    .sep{font-size:clamp(1rem, 3.4vw, 2.4rem)}
+  }
+
+  /* поздравление */
+  .greeting{text-align:center;padding:0 10px}
+  .greeting[hidden]{display:none}
+  .ny-title{
+    font-size:clamp(1.6rem, 7cqw, 3.6rem);
+    font-weight:900;
+    color:var(--text);
+    text-shadow:0 0 24px var(--glow), 0 0 70px var(--glow2);
+    animation:nyGlow 2.4s ease-in-out infinite alternate;
+  }
+  .ny-year{
+    margin-top:6px;
+    font-size:clamp(1rem, 3.4cqw, 1.7rem);
+    font-weight:700;
+    color:var(--accent);
+    letter-spacing:.35em;
+  }
+  @keyframes nyGlow{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+
+  /* ===== ПОДПИСИ / МЕТА ===== */
+  .sub{font-size:clamp(.8rem, 2vw, .98rem);color:var(--muted);text-align:center}
+  .meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 12px;
+    justify-content:center;
+    font-size:.78rem;
+    color:var(--muted);
+  }
+  .meta span{
+    padding:4px 10px;
+    border-radius:999px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.04);
+    white-space:nowrap;
+  }
+
+  /* близость к полуночи */
+  .card.near .unit span{color:#fff}
+  .card.final .unit span{animation:finalPulse 1s ease-in-out infinite}
+  @keyframes finalPulse{
+    50%{text-shadow:0 0 34px var(--glow), 0 0 90px var(--glow2)}
+  }
+
+  /* ===== ТРАНСЛЯЦИЯ ===== */
+  .stream{
+    position:fixed;
+    inset:0;
+    z-index:3;
+    background:#000;
+    display:grid;
+    place-items:center;
+  }
+  .stream[hidden]{display:none}
+  #streamVideo, #streamFrame{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#000;
+  }
+  #streamFrame{border:0}
+
+  .stream-activate{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    gap:14px;
+    background:radial-gradient(circle at 50% 40%, rgba(10,18,48,.55), rgba(0,0,0,.8));
+    backdrop-filter:blur(6px);
+  }
+  .stream-activate[hidden]{display:none}
+  .stream-activate button{
+    padding:16px 28px;
+    border-radius:999px;
+    border:1px solid var(--stroke);
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    color:#04101f;
+    font-weight:800;
+    font-size:1rem;
+    cursor:pointer;
+    box-shadow:0 12px 40px rgba(0,0,0,.5), 0 0 30px var(--glow);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .stream-activate button:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .stream-activate .hint{color:#cfe0ff;font-size:.82rem;opacity:.85}
+
+  .stream-msg{
+    position:absolute;
+    inset:auto 16px 16px 16px;
+    padding:14px 16px;
+    border-radius:14px;
+    background:rgba(8,14,34,.88);
+    border:1px solid var(--stroke);
+    color:#dbe7ff;
+    font-size:.86rem;
+    text-align:center;
+    line-height:1.5;
+  }
+  .stream-msg code{
+    color:var(--accent);
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:.82em;
+  }
+  .stream-msg[hidden]{display:none}
+
+  /* ===== МИНИ-ТАЙМЕР ПОВЕРХ ТРАНСЛЯЦИИ ===== */
+  .mini-timer{
+    position:fixed;
+    top:16px;
+    left:16px;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 16px;
+    border-radius:999px;
+    background:rgba(8,14,34,.74);
+    border:1px solid var(--stroke);
+    backdrop-filter:blur(10px);
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+    font-variant-numeric:tabular-nums;
+    font-weight:800;
+    letter-spacing:.04em;
+    color:var(--text);
+    text-shadow:0 0 14px var(--glow);
+  }
+  .mini-timer[hidden]{display:none}
+  .mini-timer .mini-greet{display:none}
+  .mini-timer.newyear .mini-greet{display:inline}
+  .mini-timer.newyear #miniText{display:none}
+
+  /* ===== ШЕСТЕРЁНКА И НАСТРОЙКИ ===== */
+  .gear{
+    position:fixed;
+    right:16px;
+    bottom:16px;
+    z-index:6;
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    border:1px solid var(--stroke);
+    background:rgba(8,14,34,.74);
+    color:var(--text);
+    font-size:1.1rem;
+    cursor:pointer;
+    backdrop-filter:blur(8px);
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+    transition:transform .2s ease, background .2s ease;
+  }
+  .gear:hover{transform:rotate(25deg) scale(1.05);background:rgba(20,30,60,.85)}
+
+  .settings{
+    position:fixed;
+    right:16px;
+    bottom:70px;
+    z-index:6;
+    width:min(320px, calc(100vw - 32px));
+    padding:16px;
+    border-radius:18px;
+    background:rgba(8,14,34,.9);
+    border:1px solid var(--stroke);
+    backdrop-filter:blur(12px);
+    box-shadow:0 20px 60px rgba(0,0,0,.55);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    font-size:.86rem;
+  }
+  .settings[hidden]{display:none}
+  .settings h3{
+    margin:0 0 2px;
+    font-size:.9rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{color:var(--muted);font-size:.76rem}
+  .check-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--muted);
+    font-size:.8rem;
+    cursor:pointer;
+  }
+  .check-row input{accent-color:var(--accent)}
+  select{
+    width:100%;
+    padding:9px 10px;
+    border-radius:10px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);
+    color:var(--text);
+    font-size:.86rem;
+    outline:none;
+  }
+  select option{
+    background:#0a1230;
+    color:#eaf1ff;
+  }
+  select:focus{border-color:var(--accent)}
+
+  /* ===== АДМИН-ПАНЕЛЬ ===== */
+  .admin{
+    position:fixed;
+    left:16px;
+    bottom:16px;
+    z-index:6;
+    width:min(380px, calc(100vw - 32px));
+    padding:14px;
+    border-radius:18px;
+    background:rgba(4,10,26,.93);
+    border:1px solid var(--stroke);
+    backdrop-filter:blur(12px);
+    box-shadow:0 20px 60px rgba(0,0,0,.6);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    font-size:.82rem;
+  }
+  .admin[hidden]{display:none}
+  .admin-title{
+    font-size:.78rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:800;
+  }
+  .admin-row{display:flex;flex-wrap:wrap;gap:6px}
+  .admin button{
+    padding:7px 10px;
+    border-radius:10px;
+    border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);
+    color:var(--text);
+    font-size:.78rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .admin button:hover{
+    background:rgba(255,255,255,.12);
+    border-color:var(--accent);
+  }
+  .admin button:active{transform:scale(.97)}
+  .admin .danger{border-color:rgba(255,120,120,.4);color:#ffb3b3}
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 560px){
+    .card{padding:20px 14px 16px}
+    .ring-wrap{width:min(420px, 92vw, 58vh)}
+    .mini-timer{top:10px;left:10px;padding:8px 12px;font-size:.82rem}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #bg::before{animation:none}
+    .ny-title{animation:none}
+    .card.final .unit span{animation:none}
+    .sep{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="bg" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main id="stage">
+  <section class="card" id="card" aria-live="polite">
+    <!-- Гирлянда -->
+    <svg class="garland" id="garland" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+    <div class="ring-wrap" id="ringWrap">
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--accent)"/>
+            <stop offset="100%" stop-color="var(--accent2)"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="60" cy="60" r="54"/>
+        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="54"/>
+        <circle class="ring-spark" id="ringSpark" cx="114" cy="60" r="2.1"/>
+      </svg>
+
+      <div class="timer" id="timer">
+        <div class="unit"><span id="days">00</span><small>дней</small></div>
+        <div class="sep">:</div>
+        <div class="unit"><span id="hours">00</span><small>часов</small></div>
+        <div class="sep">:</div>
+        <div class="unit"><span id="minutes">00</span><small>минут</small></div>
+        <div class="sep">:</div>
+        <div class="unit"><span id="seconds">00</span><small>секунд</small></div>
+      </div>
+
+      <div class="greeting" id="greeting" hidden>
+        <div class="ny-title">С Новым годом!</div>
+        <div class="ny-year" id="nyYear">2026</div>
+      </div>
+    </div>
+
+    <div class="sub" id="sub">До Нового года по вашему местному времени</div>
+
+    <div class="meta">
+      <span id="localTime">--:--:--</span>
+      <span id="tzLabel">—</span>
+      <span id="regionLabel">—</span>
+    </div>
+  </section>
+</main>
+
+<!-- ТРАНСЛЯЦИЯ -->
+<section class="stream" id="streamWrap" hidden>
+  <video id="streamVideo" playsinline controls muted></video>
+  <iframe id="streamFrame" hidden allowfullscreen></iframe>
+
+  <div class="stream-activate" id="streamActivate">
+    <button id="activateBtn">▶ Включить трансляцию Первого канала</button>
+    <div class="hint">Регион: <span id="streamRegionName">—</span></div>
+  </div>
+
+  <div class="stream-msg" id="streamMsg" hidden></div>
+</section>
+
+<!-- МИНИ-ТАЙМЕР ПОВЕРХ ТРАНСЛЯЦИИ -->
+<div class="mini-timer" id="miniTimer" hidden>
+  <span id="miniText">00:00:00</span>
+  <span class="mini-greet" id="miniGreet">🎄 С Новым годом!</span>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<button class="gear" id="gearBtn" aria-label="Настройки">⚙</button>
+
+<aside class="settings" id="settingsPanel" hidden>
+  <h3>Оформление</h3>
+
+  <div class="field">
+    <label for="themeSelectUser">Тема</label>
+    <select id="themeSelectUser">
+      <option value="aurora">Северное сияние</option>
+      <option value="frost">Морозная ночь</option>
+      <option value="gold">Золотая сказка</option>
+      <option value="minimal">Минимализм</option>
+      <option value="retro">Ретро-открытка</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="snowSelectUser">Снег</label>
+    <select id="snowSelectUser">
+      <option value="off">Выключен</option>
+      <option value="low">Мало</option>
+      <option value="medium">Средне</option>
+      <option value="high">Много</option>
+      <option value="storm">Метель</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="regionSelectUser">Регион трансляции</label>
+    <select id="regionSelectUser"></select>
+  </div>
+
+  <label class="check-row" for="moodCheck">
+    <input type="checkbox" id="moodCheck" checked>
+    Менять цвет ближе к полуночи
+  </label>
+</aside>
+
+<!-- АДМИН-ПАНЕЛЬ -->
+<aside class="admin" id="adminPanel" hidden>
+  <div class="admin-title">Админ-режим</div>
+
+  <div class="admin-row">
+    <button data-shift="-86400000">−1 день</button>
+    <button data-shift="-21600000">−6 ч</button>
+    <button data-shift="-3600000">−1 ч</button>
+    <button data-shift="-300000">−5 м</button>
+    <button data-shift="-60000">−1 м</button>
+    <button data-shift="-10000">−10 с</button>
+  </div>
+
+  <div class="admin-row">
+    <button data-shift="10000">+10 с</button>
+    <button data-shift="60000">+1 м</button>
+    <button data-shift="300000">+5 м</button>
+    <button data-shift="3600000">+1 ч</button>
+    <button data-shift="21600000">+6 ч</button>
+    <button data-shift="86400000">+1 день</button>
+  </div>
+
+  <div class="admin-row">
+    <button id="toMidnight">К полуночи (−5 мин)</button>
+    <button id="resetTime">Сброс времени</button>
+  </div>
+
+  <div class="admin-row">
+    <button id="toggleStream">Трансляция: вкл/выкл</button>
+  </div>
+
+  <div class="admin-row">
+    <button id="resetSettings" class="danger">Сброс настроек</button>
+  </div>
+</aside>
+
+<script>
+/* =====================================================================
+   ГЛАВНАЯ КОНСТАНТА АДМИН-РЕЖИМА
+   ===================================================================== */
+const ENABLE_ADMIN_MODE = true;
+
+const CONFIG = {
+  streamStartMinutesBefore: 5,
+  streamAfterMidnightMs: 15 * 60 * 1000,
+  tickLastSeconds: 60
+};
+
+/* =====================================================================
+   РЕГИОНЫ
+   ВАЖНО: замените stream на ваши региональные ссылки Первого канала,
+   если используете собственный прокси/CDN. Сейчас указан федеральный
+   поток Ngenix + региональный для Камчатки из simpleTV-Playlists.
+   Официальный iframe fallback: https://www.1tv.ru/live
+   ===================================================================== */
+const REGIONS = {
+  moscow:      { name: 'Москва и МСК',    tzs: ['Europe/Moscow'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  spb:         { name: 'Санкт-Петербург', tzs: ['Europe/Moscow'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  kaliningrad: { name: 'Калининград',     tzs: ['Europe/Kaliningrad'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  samara:      { name: 'Самара',          tzs: ['Europe/Samara'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  ekb:         { name: 'Екатеринбург',    tzs: ['Asia/Yekaterinburg'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  omsk:        { name: 'Омск',            tzs: ['Asia/Omsk'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  novosib:     { name: 'Новосибирск',     tzs: ['Asia/Novosibirsk'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  krasnoyarsk: { name: 'Красноярск',      tzs: ['Asia/Krasnoyarsk'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  irkutsk:     { name: 'Иркутск',         tzs: ['Asia/Irkutsk'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  yakutsk:     { name: 'Якутск',          tzs: ['Asia/Yakutsk'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  vladivostok: { name: 'Владивосток',     tzs: ['Asia/Vladivostok'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  magadan:     { name: 'Магадан',         tzs: ['Asia/Magadan'],
+                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
+  kamchatka:   { name: 'Камчатка',        tzs: ['Asia/Kamchatka'],
+                 stream: 'https://s14131.cdn.ngenix.net/hls/CH_R02_41REG_OTT/variant.m3u8' }
+};
+
+const THEMES = {
+  aurora: {
+    '--accent':'#6ee7ff','--accent2':'#a78bfa',
+    '--glow':'rgba(110,231,255,.55)','--glow2':'rgba(167,139,250,.45)',
+    '--bg1':'#040714','--bg2':'#0a1230','--bg3':'#1a0b2e',
+    '--card':'rgba(14,22,48,.56)','--stroke':'rgba(150,190,255,.22)',
+    '--text':'#eaf1ff','--muted':'#9fb0d6'
+  },
+  frost: {
+    '--accent':'#bfe9ff','--accent2':'#7cc7ff',
+    '--glow':'rgba(190,233,255,.5)','--glow2':'rgba(124,199,255,.4)',
+    '--bg1':'#03060f','--bg2':'#0a1830','--bg3':'#102a44',
+    '--card':'rgba(12,26,48,.56)','--stroke':'rgba(180,220,255,.25)',
+    '--text':'#eaf6ff','--muted':'#9db6d6'
+  },
+  gold: {
+    '--accent':'#ffd27a','--accent2':'#ff9d5c',
+    '--glow':'rgba(255,210,122,.55)','--glow2':'rgba(255,157,92,.4)',
+    '--bg1':'#0a0603','--bg2':'#1a0f06','--bg3':'#2a1206',
+    '--card':'rgba(40,22,10,.56)','--stroke':'rgba(255,200,120,.25)',
+    '--text':'#fff3e0','--muted':'#d9b98f'
+  },
+  minimal: {
+    '--accent':'#e6ecff','--accent2':'#b6c2e6',
+    '--glow':'rgba(230,236,255,.35)','--glow2':'rgba(182,194,230,.3)',
+    '--bg1':'#05060a','--bg2':'#0b0e18','--bg3':'#12162a',
+    '--card':'rgba(18,22,40,.6)','--stroke':'rgba(200,210,240,.2)',
+    '--text':'#f2f5ff','--muted':'#a3adc9'
+  },
+  retro: {
+    '--accent':'#ff8ab0','--accent2':'#ffd66e',
+    '--glow':'rgba(255,138,176,.5)','--glow2':'rgba(255,214,110,.4)',
+    '--bg1':'#0a0410','--bg2':'#1a0a1e','--bg3':'#2a1024',
+    '--card':'rgba(40,18,34,.56)','--stroke':'rgba(255,160,200,.25)',
+    '--text':'#fff0f6','--muted':'#d9a8c0'
+  }
+};
+
+const state = {
+  offsetMs: 0,
+  region: null,
+  theme: 'aurora',
+  snow: 'medium',
+  autoMood: true,
+  streamActive: false,
+  streamForced: false,
+  streamSuppressed: false,
+  streamActivated: false
+};
+
+const $ = (id) => document.getElementById(id);
+
+const card = $('card');
+const timerEl = $('timer');
+const greetingEl = $('greeting');
+const nyYearEl = $('nyYear');
+const subEl = $('sub');
+const daysEl = $('days');
+const hoursEl = $('hours');
+const minutesEl = $('minutes');
+const secondsEl = $('seconds');
+const ringFg = $('ringFg');
+const ringSpark = $('ringSpark');
+const localTimeEl = $('localTime');
+const tzLabelEl = $('tzLabel');
+const regionLabelEl = $('regionLabel');
+
+const streamWrap = $('streamWrap');
+const streamVideo = $('streamVideo');
+const streamFrame = $('streamFrame');
+const streamActivate = $('streamActivate');
+const activateBtn = $('activateBtn');
+const streamRegionName = $('streamRegionName');
+const streamMsg = $('streamMsg');
+
+const miniTimer = $('miniTimer');
+const miniText = $('miniText');
+
+const gearBtn = $('gearBtn');
+const settingsPanel = $('settingsPanel');
+const themeSelectUser = $('themeSelectUser');
+const snowSelectUser = $('snowSelectUser');
+const regionSelectUser = $('regionSelectUser');
+const moodCheck = $('moodCheck');
+
+const adminPanel = $('adminPanel');
+const toMidnight = $('toMidnight');
+const resetTime = $('resetTime');
+const toggleStream = $('toggleStream');
+const resetSettings = $('resetSettings');
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/* =====================================================================
+   ЧАСОВЫЕ ПОЯСА И РЕГИОН
+   ===================================================================== */
+function detectRegionKey() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  for (const [key, r] of Object.entries(REGIONS)) {
+    if (r.tzs && r.tzs.includes(tz)) return key;
+  }
+  return 'moscow';
+}
+
+function getTz() {
+  const r = REGIONS[state.region];
+  return (r && r.tzs && r.tzs[0]) ||
+         Intl.DateTimeFormat().resolvedOptions().timeZone ||
+         'UTC';
+}
+
+function getZonedParts(ts, tz) {
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  });
+  const parts = fmt.formatToParts(new Date(ts));
+  const o = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') o[p.type] = p.value;
+  }
+  return {
+    year: +o.year,
+    month: +o.month,
+    day: +o.day,
+    hour: +o.hour,
+    minute: +o.minute,
+    second: +o.second
+  };
+}
+
+function tzOffsetAt(ts, tz) {
+  const p = getZonedParts(ts, tz);
+  const asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  const tsSec = Math.floor(ts / 1000) * 1000;
+  return asUTC - tsSec;
+}
+
+function zonedTimeToUtc(y, mo, d, h, mi, s, tz) {
+  const guess = Date.UTC(y, mo - 1, d, h, mi, s);
+  let offset = tzOffsetAt(guess, tz);
+  let ts = guess - offset;
+  const offset2 = tzOffsetAt(ts, tz);
+  if (offset2 !== offset) ts = guess - offset2;
+  return ts;
+}
+
+function getNextNewYear(nowMs, tz) {
+  const p = getZonedParts(nowMs, tz);
+  let candidate = zonedTimeToUtc(p.year, 1, 1, 0, 0, 0, tz);
+  if (candidate <= nowMs) {
+    candidate = zonedTimeToUtc(p.year + 1, 1, 1, 0, 0, 0, tz);
+  }
+  return candidate;
+}
+
+function getCelebrationInfo(nowMs, tz) {
+  const p = getZonedParts(nowMs, tz);
+  if (p.month === 1 && p.day === 1) {
+    const start = zonedTimeToUtc(p.year, 1, 1, 0, 0, 0, tz);
+    return { active: true, start, elapsed: nowMs - start, year: p.year };
+  }
+  return { active: false };
+}
+
+function formatLocalTime(nowMs, tz) {
+  return new Intl.DateTimeFormat('ru-RU', {
+    timeZone: tz,
+    hour12: false,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  }).format(new Date(nowMs));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('ny_timer_state_v5');
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s.theme && THEMES[s.theme]) state.theme = s.theme;
+      if (s.snow) state.snow = s.snow;
+      if (s.region && REGIONS[s.region]) state.region = s.region;
+      if (typeof s.autoMood === 'boolean') state.autoMood = s.autoMood;
+    }
+  } catch (e) {}
+  if (!state.region) state.region = detectRegionKey();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('ny_timer_state_v5', JSON.stringify({
+      theme: state.theme,
+      snow: state.snow,
+      region: state.region,
+      autoMood: state.autoMood
+    }));
+  } catch (e) {}
+}
+
+/* =====================================================================
+   ГИРЛЯНДА (исправленная: лампочки строго на SVG-проводе)
+   ===================================================================== */
+function buildGarland() {
+  const svg = $('garland');
+  if (!svg) return;
+  svg.innerHTML = '';
+
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // Две плавные дуги над верхним краем карточки
+  const wireD = 'M 6 10 Q 153 40 300 10 Q 447 40 594 10';
+
+  // Мягкое свечение фильтр
+  const defs = document.createElementNS(NS, 'defs');
+  const filter = document.createElementNS(NS, 'filter');
+  filter.setAttribute('id', 'bulbGlow');
+  filter.setAttribute('x', '-150%');
+  filter.setAttribute('y', '-150%');
+  filter.setAttribute('width', '400%');
+  filter.setAttribute('height', '400%');
+
+  const feGauss = document.createElementNS(NS, 'feGaussianBlur');
+  feGauss.setAttribute('stdDeviation', '2.2');
+  feGauss.setAttribute('result', 'blur');
+
+  const feMerge = document.createElementNS(NS, 'feMerge');
+  const mn1 = document.createElementNS(NS, 'feMergeNode');
+  mn1.setAttribute('in', 'blur');
+  const mn2 = document.createElementNS(NS, 'feMergeNode');
+  mn2.setAttribute('in', 'SourceGraphic');
+  feMerge.appendChild(mn1);
+  feMerge.appendChild(mn2);
+
+  filter.appendChild(feGauss);
+  filter.appendChild(feMerge);
+  defs.appendChild(filter);
+  svg.appendChild(defs);
+
+  // Подсветка провода
+  const wireGlow = document.createElementNS(NS, 'path');
+  wireGlow.setAttribute('d', wireD);
+  wireGlow.setAttribute('fill', 'none');
+  wireGlow.setAttribute('stroke', 'rgba(160,210,255,.16)');
+  wireGlow.setAttribute('stroke-width', '4');
+  wireGlow.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(wireGlow);
+
+  // Сам провод
+  const wire = document.createElementNS(NS, 'path');
+  wire.setAttribute('id', 'garlandWire');
+  wire.setAttribute('d', wireD);
+  wire.setAttribute('fill', 'none');
+  wire.setAttribute('stroke', 'rgba(215,232,255,.5)');
+  wire.setAttribute('stroke-width', '1.4');
+  wire.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(wire);
+
+  // Крепления по краям и в центре
+  [6, 300, 594].forEach((x) => {
+    const pin = document.createElementNS(NS, 'circle');
+    pin.setAttribute('cx', x);
+    pin.setAttribute('cy', '10');
+    pin.setAttribute('r', '2.2');
+    pin.setAttribute('fill', '#dbe9ff');
+    pin.setAttribute('opacity', '0.85');
+    svg.appendChild(pin);
+  });
+
+  // Раскладываем лампочки строго по длине провода
+  const totalLen = typeof wire.getTotalLength === 'function' ? wire.getTotalLength() : 600;
+  const bulbCount = 21;
+  const colors = ['#ffd27a', '#ff7a99', '#6ee7ff', '#a78bfa', '#7dffb2', '#ffa45c'];
+
+  for (let i = 1; i < bulbCount; i++) {
+    const t = i / bulbCount;
+    const pt = typeof wire.getPointAtLength === 'function'
+      ? wire.getPointAtLength(totalLen * t)
+      : { x: t * 600, y: 10 };
+    const x = pt.x;
+    const y = pt.y;
+    const c = colors[i % colors.length];
+
+    // Патрон
+    const socket = document.createElementNS(NS, 'rect');
+    socket.setAttribute('x', (x - 1.4).toFixed(2));
+    socket.setAttribute('y', (y - 1.3).toFixed(2));
+    socket.setAttribute('width', '2.8');
+    socket.setAttribute('height', '3.4');
+    socket.setAttribute('rx', '1');
+    socket.setAttribute('fill', 'rgba(10,16,34,.85)');
+    socket.setAttribute('stroke', 'rgba(200,220,255,.35)');
+    socket.setAttribute('stroke-width', '0.5');
+    svg.appendChild(socket);
+
+    // Группа лампочки
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('filter', 'url(#bulbGlow)');
+
+    const halo = document.createElementNS(NS, 'circle');
+    halo.setAttribute('cx', x.toFixed(2));
+    halo.setAttribute('cy', (y + 2.5).toFixed(2));
+    halo.setAttribute('r', '5.4');
+    halo.setAttribute('fill', c);
+    halo.setAttribute('opacity', '0.28');
+
+    const core = document.createElementNS(NS, 'circle');
+    core.setAttribute('cx', x.toFixed(2));
+    core.setAttribute('cy', (y + 2.5).toFixed(2));
+    core.setAttribute('r', '2.9');
+    core.setAttribute('fill', c);
+    core.setAttribute('opacity', '0.95');
+
+    const spark = document.createElementNS(NS, 'circle');
+    spark.setAttribute('cx', (x - 0.6).toFixed(2));
+    spark.setAttribute('cy', (y + 1.9).toFixed(2));
+    spark.setAttribute('r', '0.95');
+    spark.setAttribute('fill', '#ffffff');
+    spark.setAttribute('opacity', '0.85');
+
+    const anim = document.createElementNS(NS, 'animate');
+    anim.setAttribute('attributeName', 'opacity');
+    anim.setAttribute('values', '0.55;1;0.6;1;0.55');
+    anim.setAttribute('dur', (1.8 + (i % 5) * 0.32).toFixed(2) + 's');
+    anim.setAttribute('begin', (i * 0.14).toFixed(2) + 's');
+    anim.setAttribute('repeatCount', 'indefinite');
+
+    g.appendChild(halo);
+    g.appendChild(core);
+    g.appendChild(spark);
+    g.appendChild(anim);
+    svg.appendChild(g);
+  }
+}
+
+/* =====================================================================
+   ТЕМА + АВТОЦВЕТ К ПОЛУНОЧИ
+   ===================================================================== */
+function hexToRgb(hex) {
+  const m = hex.match(/^#([0-9a-f]{6})$/i);
+  if (!m) return [255, 255, 255];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function lerpColor(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  const r = Math.round(A[0] + (B[0] - A[0]) * t);
+  const g = Math.round(A[1] + (B[1] - A[1]) * t);
+  const bl = Math.round(A[2] + (B[2] - A[2]) * t);
+  return `rgb(${r},${g},${bl})`;
+}
+
+function applyTheme(key) {
+  if (!THEMES[key]) key = 'aurora';
+  state.theme = key;
+  const root = document.documentElement.style;
+  for (const [k, v] of Object.entries(THEMES[key])) {
+    root.setProperty(k, v);
+  }
+  document.body.dataset.theme = key;
+  if (themeSelectUser) themeSelectUser.value = key;
+  saveState();
+}
+
+function applyTimeMood(left) {
+  const base = THEMES[state.theme] || THEMES.aurora;
+  const root = document.documentElement.style;
+
+  if (!state.autoMood) {
+    root.setProperty('--accent', base['--accent']);
+    root.setProperty('--accent2', base['--accent2']);
+    root.setProperty('--glow', base['--glow']);
+    root.setProperty('--glow2', base['--glow2']);
+    return;
+  }
+
+  const HOUR = 3600 * 1000;
+  const DAY = 24 * HOUR;
+  let accent = base['--accent'];
+  let accent2 = base['--accent2'];
+  let glow = base['--glow'];
+  let glow2 = base['--glow2'];
+
+  if (left > 0 && left <= DAY) {
+    const t = 1 - Math.min(1, left / DAY);
+    accent = lerpColor(base['--accent'], '#ffd27a', t);
+    accent2 = lerpColor(base['--accent2'], '#ff9d5c', t);
+    glow = `rgba(255,210,122,${(0.4 + 0.25 * t).toFixed(2)})`;
+    glow2 = `rgba(255,157,92,${(0.3 + 0.25 * t).toFixed(2)})`;
+  }
+  if (left > 0 && left <= HOUR) {
+    const t = 1 - Math.min(1, left / HOUR);
+    accent = lerpColor(accent, '#ffb347', t);
+    accent2 = lerpColor(accent2, '#ff6b6b', t);
+    glow = `rgba(255,179,71,${(0.55 + 0.3 * t).toFixed(2)})`;
+    glow2 = `rgba(255,107,107,${(0.45 + 0.3 * t).toFixed(2)})`;
+  }
+  if (left <= 0) {
+    accent = '#ffd27a';
+    accent2 = '#ff7a90';
+    glow = 'rgba(255,210,122,.8)';
+    glow2 = 'rgba(255,122,144,.6)';
+  }
+
+  root.setProperty('--accent', accent);
+  root.setProperty('--accent2', accent2);
+  root.setProperty('--glow', glow);
+  root.setProperty('--glow2', glow2);
+}
+
+/* =====================================================================
+   СНЕГ
+   ===================================================================== */
+const snowCanvas = $('snow');
+const sctx = snowCanvas.getContext('2d');
+const SNOW_COUNTS = { off: 0, low: 45, medium: 95, high: 165, storm: 270 };
+const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let flakes = [];
+let snowRaf = null;
+
+function makeSprite(size, blur) {
+  const c = document.createElement('canvas');
+  const s = size * 2;
+  c.width = s;
+  c.height = s;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size, size, 0, size, size, size);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.45, `rgba(235,245,255,${blur ? 0.55 : 0.8})`);
+  g.addColorStop(1, 'rgba(220,240,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(size, size, size, 0, Math.PI * 2);
+  ctx.fill();
+  return c;
+}
+
+const spriteFar = makeSprite(16, false);
+const spriteNear = makeSprite(32, true);
+
+function snowResize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  snowCanvas.width = Math.floor(innerWidth * dpr);
+  snowCanvas.height = Math.floor(innerHeight * dpr);
+  snowCanvas.style.width = innerWidth + 'px';
+  snowCanvas.style.height = innerHeight + 'px';
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function makeFlakes(n) {
+  flakes = [];
+  for (let i = 0; i < n; i++) {
+    const near = Math.random() < 0.22;
+    const r = near ? Math.random() * 4.5 + 3.5 : Math.random() * 1.4 + 0.6;
+    flakes.push({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r,
+      near,
+      sp: near ? Math.random() * 1.3 + 1.0 : Math.random() * 0.45 + 0.18,
+      drift: Math.random() * 0.45 - 0.22,
+      phase: Math.random() * Math.PI * 2,
+      alpha: near ? Math.random() * 0.16 + 0.12 : Math.random() * 0.45 + 0.25
+    });
+  }
+  flakes.sort((a, b) => (a.near ? 1 : 0) - (b.near ? 1 : 0));
+}
+
+function drawSnow(t) {
+  sctx.clearRect(0, 0, innerWidth, innerHeight);
+  const boost = state.snow === 'storm' ? 1.8 : 1;
+
+  for (const f of flakes) {
+    f.y += f.sp * boost * 0.9;
+    f.x += Math.sin(t / 1600 + f.phase) * 0.32 + f.drift * 0.22;
+
+    if (f.y > innerHeight + f.r * 2) {
+      f.y = -f.r * 2;
+      f.x = Math.random() * innerWidth;
+    }
+    if (f.x > innerWidth + f.r * 2) f.x = -f.r * 2;
+    if (f.x < -f.r * 2) f.x = innerWidth + f.r * 2;
+
+    const sprite = f.near ? spriteNear : spriteFar;
+    sctx.globalAlpha = f.alpha;
+    sctx.drawImage(sprite, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+  }
+  sctx.globalAlpha = 1;
+  snowRaf = requestAnimationFrame(drawSnow);
+}
+
+function startSnow() {
+  const n = SNOW_COUNTS[state.snow] ?? 95;
+  cancelAnimationFrame(snowRaf);
+  if (prefersReduced || n === 0) {
+    sctx.clearRect(0, 0, innerWidth, innerHeight);
+    flakes = [];
+    return;
+  }
+  makeFlakes(n);
+  snowRaf = requestAnimationFrame(drawSnow);
+}
+
+/* =====================================================================
+   РЕГИОН И ТРАНСЛЯЦИЯ
+   ===================================================================== */
+function fillRegionSelects() {
+  const opts = Object.entries(REGIONS)
+    .map(([k, r]) => `<option value="${k}">${r.name}</option>`)
+    .join('');
+
+  if (regionSelectUser) {
+    regionSelectUser.innerHTML = opts;
+    regionSelectUser.value = state.region;
+  }
+  updateRegionLabels();
+}
+
+function updateRegionLabels() {
+  const r = REGIONS[state.region];
+  if (regionLabelEl) regionLabelEl.textContent = 'Регион: ' + (r ? r.name : '—');
+  if (streamRegionName) streamRegionName.textContent = r ? r.name : '—';
+  if (tzLabelEl) tzLabelEl.textContent = getTz();
+}
+
+let hlsInstance = null;
+
+function startStream(force) {
+  if (state.streamActive) return;
+  state.streamActive = true;
+  state.streamForced = !!force;
+
+  card.hidden = true;
+  miniTimer.hidden = false;
+  streamWrap.hidden = false;
+  streamActivate.hidden = false;
+  streamMsg.hidden = true;
+
+  updateRegionLabels();
+  loadStream();
+}
+
+function stopStream() {
+  state.streamActive = false;
+  state.streamForced = false;
+  state.streamActivated = false;
+
+  streamWrap.hidden = true;
+  miniTimer.hidden = true;
+  card.hidden = false;
+
+  if (hlsInstance) {
+    hlsInstance.destroy();
+    hlsInstance = null;
+  }
+  streamVideo.pause();
+  streamVideo.removeAttribute('src');
+  streamVideo.load();
+  streamVideo.hidden = false;
+  streamFrame.src = 'about:blank';
+  streamFrame.hidden = true;
+  streamMsg.hidden = true;
+  streamActivate.hidden = false;
+}
+
+function loadStream() {
+  const r = REGIONS[state.region];
+  const url = r && r.stream;
+
+  streamMsg.hidden = true;
+  streamVideo.hidden = true;
+  streamFrame.hidden = true;
+
+  if (!url) {
+    streamMsg.hidden = false;
+    streamMsg.innerHTML =
+      `Поток для региона «${r ? r.name : '—'}» не настроен.<br>` +
+      `Впишите URL в <code>REGIONS["${state.region}"].stream</code> ` +
+      `(HLS <code>.m3u8</code> или iframe-embed).`;
+    return;
+  }
+
+  if (/\.m3u8(\?|$)/i.test(url)) {
+    streamVideo.hidden = false;
+    if (window.Hls && window.Hls.isSupported()) {
+      hlsInstance = new window.Hls({ lowLatencyMode: true });
+      hlsInstance.loadSource(url);
+      hlsInstance.attachMedia(streamVideo);
+    } else {
+      streamVideo.src = url;
+    }
+  } else {
+    streamFrame.hidden = false;
+    streamFrame.src = url;
+  }
+}
+
+function activateStream() {
+  state.streamActivated = true;
+  streamActivate.hidden = true;
+
+  if (!streamVideo.hidden) {
+    streamVideo.muted = false;
+    const p = streamVideo.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+}
+
+/* =====================================================================
+   АДМИН-ПЕРЕМОТКА
+   ===================================================================== */
+function shiftTime(deltaMs) {
+  state.offsetMs += deltaMs;
+}
+
+function jumpToLeft(msLeft) {
+  const tz = getTz();
+  const nowMs = Date.now() + state.offsetMs;
+  const target = getNextNewYear(nowMs, tz);
+  const desiredNow = target - msLeft;
+  state.offsetMs += (desiredNow - nowMs);
+  state.streamSuppressed = false;
+}
+
+function resetTimeOffset() {
+  state.offsetMs = 0;
+  state.streamForced = false;
+  state.streamSuppressed = false;
+  if (state.streamActive) stopStream();
+}
+
+/* =====================================================================
+   ГЛАВНЫЙ ЦИКЛ
+   ===================================================================== */
+let lastSec = -1;
+const RING_C = 2 * Math.PI * 54;
+
+function updateTimerTexts(left) {
+  const totalSec = Math.floor(left / 1000);
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+
+  daysEl.textContent = pad2(d);
+  hoursEl.textContent = pad2(h);
+  minutesEl.textContent = pad2(m);
+  secondsEl.textContent = pad2(s);
+
+  miniText.textContent = `${pad2(d)}:${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+}
+
+function frame() {
+  const tz = getTz();
+  const nowMs = Date.now() + state.offsetMs;
+
+  const target = getNextNewYear(nowMs, tz);
+  const left = target - nowMs;
+  const celebration = getCelebrationInfo(nowMs, tz);
+
+  const YEAR_MS = 365.25 * 24 * 3600 * 1000;
+  const progress = celebration.active
+    ? 1
+    : (1 - Math.min(1, Math.max(0, left / YEAR_MS)));
+
+  ringFg.style.strokeDasharray = RING_C;
+  ringFg.style.strokeDashoffset = RING_C * (1 - progress);
+
+  const angle = progress * Math.PI * 2;
+  ringSpark.setAttribute('cx', (60 + 54 * Math.cos(angle)).toFixed(2));
+  ringSpark.setAttribute('cy', (60 + 54 * Math.sin(angle)).toFixed(2));
+
+  const beforeNY = !celebration.active;
+
+  card.classList.toggle('near', beforeNY && left > 0 && left <= 24 * 3600 * 1000);
+  card.classList.toggle('sooner', beforeNY && left > 0 && left <= 3600 * 1000);
+  card.classList.toggle('final', beforeNY && left > 0 && left <= CONFIG.tickLastSeconds * 1000);
+
+  if (celebration.active) {
+    applyTimeMood(0);
+    document.body.classList.add('is-newyear');
+    timerEl.hidden = true;
+    greetingEl.hidden = false;
+    nyYearEl.textContent = String(celebration.year);
+
+    const totalSec = Math.floor(celebration.elapsed / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    subEl.textContent = 'С Новым годом! Прошло: ' + `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    miniTimer.classList.add('newyear');
+  } else {
+    applyTimeMood(left);
+    document.body.classList.remove('is-newyear');
+    timerEl.hidden = false;
+    greetingEl.hidden = true;
+    subEl.textContent = 'До Нового года по вашему местному времени';
+    miniTimer.classList.remove('newyear');
+  }
+
+  const secNow = Math.floor(nowMs / 1000);
+  if (secNow !== lastSec) {
+    lastSec = secNow;
+    if (!celebration.active) updateTimerTexts(left);
+    localTimeEl.textContent = formatLocalTime(nowMs, tz);
+  }
+
+  /* Авто-окно трансляции: 5 минут до полуночи и 15 минут после */
+  const streamWindowBefore =
+    !celebration.active &&
+    left > 0 &&
+    left <= CONFIG.streamStartMinutesBefore * 60 * 1000;
+
+  const streamWindowAfter =
+    celebration.active &&
+    celebration.elapsed <= CONFIG.streamAfterMidnightMs;
+
+  const autoShould = streamWindowBefore || streamWindowAfter;
+
+  if (!autoShould) state.streamSuppressed = false;
+
+  if (!state.streamActive) {
+    if (state.streamForced) {
+      startStream(true);
+    } else if (autoShould && !state.streamSuppressed) {
+      startStream(false);
+    }
+  } else {
+    if (!state.streamForced && !autoShould) {
+      stopStream();
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   СОБЫТИЯ
+   ===================================================================== */
+function bindEvents() {
+  gearBtn.addEventListener('click', () => {
+    settingsPanel.hidden = !settingsPanel.hidden;
+  });
+
+  themeSelectUser.addEventListener('change', (e) => {
+    applyTheme(e.target.value);
+  });
+
+  snowSelectUser.addEventListener('change', (e) => {
+    state.snow = e.target.value;
+    saveState();
+    startSnow();
+  });
+
+  regionSelectUser.addEventListener('change', (e) => {
+    state.region = e.target.value;
+    saveState();
+    updateRegionLabels();
+    if (state.streamActive) loadStream();
+  });
+
+  moodCheck.addEventListener('change', (e) => {
+    state.autoMood = e.target.checked;
+    saveState();
+  });
+
+  activateBtn.addEventListener('click', activateStream);
+
+  window.addEventListener('resize', () => {
+    snowResize();
+    if (state.snow !== 'off' && !prefersReduced) {
+      makeFlakes(SNOW_COUNTS[state.snow] ?? 95);
+    }
+  });
+
+  if (ENABLE_ADMIN_MODE) {
+    adminPanel.hidden = false;
+
+    adminPanel.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-shift]');
+      if (btn) shiftTime(Number(btn.dataset.shift));
+    });
+
+    toMidnight.addEventListener('click', () => jumpToLeft(5 * 60 * 1000));
+    resetTime.addEventListener('click', resetTimeOffset);
+
+    toggleStream.addEventListener('click', () => {
+      if (state.streamActive) {
+        stopStream();
+        state.streamSuppressed = true;
+      } else {
+        state.streamSuppressed = false;
+        startStream(true);
+      }
+    });
+
+    resetSettings.addEventListener('click', () => {
+      state.theme = 'aurora';
+      state.snow = 'medium';
+      state.region = detectRegionKey();
+      state.autoMood = true;
+      state.offsetMs = 0;
+      state.streamForced = false;
+      state.streamSuppressed = false;
+
+      applyTheme(state.theme);
+      snowSelectUser.value = state.snow;
+      regionSelectUser.value = state.region;
+      moodCheck.checked = true;
+
+      saveState();
+      updateRegionLabels();
+      startSnow();
+      if (state.streamActive) loadStream();
+    });
+  } else {
+    adminPanel.hidden = true;
+  }
+}
+
+/* =====================================================================
+   СТАРТ
+   ===================================================================== */
+function init() {
+  loadState();
+
+  applyTheme(state.theme);
+  snowSelectUser.value = state.snow;
+  themeSelectUser.value = state.theme;
+  moodCheck.checked = state.autoMood;
+
+  buildGarland();
+  fillRegionSelects();
+  snowResize();
+  startSnow();
+
+  bindEvents();
+  requestAnimationFrame(frame);
+}
+
+init();
+</script>
+</body>
+</html>
