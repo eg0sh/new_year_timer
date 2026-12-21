@@ -10,6 +10,7 @@
 
 <style>
   :root{
+    color-scheme: dark;
     --accent:#6ee7ff;
     --accent2:#a78bfa;
     --glow:rgba(110,231,255,.55);
@@ -38,7 +39,6 @@
     transition:background .8s ease;
   }
 
-  /* ===== ФОН ===== */
   #bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
   #bg::before{
     content:"";
@@ -69,10 +69,8 @@
     100%{transform:translate3d(1.5%, 1%, 0) scale(1.06)}
   }
 
-  /* ===== СНЕГ ===== */
   #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
-  /* ===== СЦЕНА ===== */
   #stage{
     position:relative;
     z-index:2;
@@ -82,7 +80,6 @@
     padding:20px;
   }
 
-  /* ===== КАРТОЧКА ===== */
   .card{
     position:relative;
     display:flex;
@@ -103,7 +100,6 @@
   }
   .card[hidden]{display:none}
 
-  /* гирлянда */
   .garland{
     position:absolute;
     top:-19px;
@@ -115,7 +111,6 @@
     filter:drop-shadow(0 0 8px var(--glow));
   }
 
-  /* ===== КОЛЬЦО + ТАЙМЕР ===== */
   .ring-wrap{
     position:relative;
     width:min(620px, 86vw, 66vh);
@@ -193,7 +188,6 @@
     .sep{font-size:clamp(1rem, 3.4vw, 2.4rem)}
   }
 
-  /* поздравление */
   .greeting{text-align:center;padding:0 10px}
   .greeting[hidden]{display:none}
   .ny-title{
@@ -212,7 +206,6 @@
   }
   @keyframes nyGlow{from{filter:brightness(1)}to{filter:brightness(1.22)}}
 
-  /* ===== ПОДПИСИ / МЕТА ===== */
   .sub{font-size:clamp(.8rem, 2vw, .98rem);color:var(--muted);text-align:center}
   .meta{
     display:flex;
@@ -236,7 +229,6 @@
     50%{text-shadow:0 0 34px var(--glow), 0 0 90px var(--glow2)}
   }
 
-  /* ===== ТРАНСЛЯЦИЯ ===== */
   .stream{
     position:fixed;
     inset:0;
@@ -313,7 +305,6 @@
   }
   .stream-msg[hidden]{display:none}
 
-  /* ===== МИНИ-ТАЙМЕР ПОВЕРХ ТРАНСЛЯЦИИ ===== */
   .mini-timer{
     position:fixed;
     top:16px;
@@ -339,7 +330,6 @@
   .mini-timer.newyear .mini-greet{display:inline}
   .mini-timer.newyear #miniText{display:none}
 
-  /* ===== ШЕСТЕРЁНКА И НАСТРОЙКИ ===== */
   .gear{
     position:fixed;
     right:16px;
@@ -365,6 +355,8 @@
     bottom:70px;
     z-index:6;
     width:min(340px, calc(100vw - 32px));
+    max-height:66vh;
+    overflow-y:auto;
     padding:16px;
     border-radius:18px;
     background:rgba(8,14,34,.9);
@@ -397,6 +389,7 @@
   }
   .check-row input{accent-color:var(--accent)}
   select{
+    color-scheme:dark;
     width:100%;
     padding:9px 10px;
     border-radius:10px;
@@ -412,86 +405,113 @@
   }
   select:focus{border-color:var(--accent)}
 
-  .volume-row{
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
+  .volume-row{display:flex;align-items:center;gap:8px}
   .volume-row button{
-    width:38px;
-    height:34px;
-    border-radius:10px;
+    width:38px;height:34px;border-radius:10px;
     border:1px solid var(--stroke);
     background:rgba(255,255,255,.05);
-    color:var(--text);
-    cursor:pointer;
-    font-size:1rem;
-    line-height:1;
-    display:grid;
-    place-items:center;
+    color:var(--text);cursor:pointer;font-size:1rem;line-height:1;
+    display:grid;place-items:center;
   }
   .volume-row button:hover{border-color:var(--accent)}
-  .volume-row input[type="range"]{
-    flex:1;
-    accent-color:var(--accent);
-    min-width:0;
-  }
-  .volume-hint{
-    font-size:.72rem;
-    color:var(--muted);
-    line-height:1.35;
-  }
+  .volume-row input[type="range"]{flex:1;accent-color:var(--accent);min-width:0}
+  .volume-hint{font-size:.72rem;color:var(--muted);line-height:1.35}
 
-  /* ===== АДМИН-ПАНЕЛЬ ===== */
   .admin{
     position:fixed;
     left:16px;
     bottom:16px;
     z-index:6;
     width:min(380px, calc(100vw - 32px));
+    max-height:70vh;
+    overflow-y:auto;
     padding:14px;
     border-radius:18px;
     background:rgba(4,10,26,.93);
     border:1px solid var(--stroke);
     backdrop-filter:blur(12px);
     box-shadow:0 20px 60px rgba(0,0,0,.6);
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    font-size:.82rem;
+    display:flex;flex-direction:column;gap:10px;font-size:.82rem;
   }
   .admin[hidden]{display:none}
+
+  .admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .admin-title{
-    font-size:.78rem;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:var(--accent);
-    font-weight:800;
+    font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:800;
   }
+  .admin-collapse{
+    width:26px;height:26px;min-width:26px;padding:0 !important;
+    border-radius:50% !important;display:grid;place-items:center;
+    font-size:1.05rem;line-height:1;
+  }
+
   .admin-row{display:flex;flex-wrap:wrap;gap:6px}
   .admin button{
-    padding:7px 10px;
-    border-radius:10px;
-    border:1px solid var(--stroke);
-    background:rgba(255,255,255,.05);
-    color:var(--text);
-    font-size:.78rem;
-    font-weight:600;
-    cursor:pointer;
+    padding:7px 10px;border-radius:10px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);color:var(--text);
+    font-size:.78rem;font-weight:600;cursor:pointer;
     transition:background .15s ease, border-color .15s ease;
   }
-  .admin button:hover{
-    background:rgba(255,255,255,.12);
-    border-color:var(--accent);
-  }
+  .admin button:hover{background:rgba(255,255,255,.12);border-color:var(--accent)}
   .admin button:active{transform:scale(.97)}
   .admin .danger{border-color:rgba(255,120,120,.4);color:#ffb3b3}
 
-  /* ===== АДАПТИВ ===== */
+  .admin-fab{
+    position:fixed;left:16px;bottom:16px;z-index:7;
+    width:46px;height:46px;border-radius:50%;
+    border:1px solid var(--stroke);
+    background:rgba(4,10,26,.93);
+    color:var(--accent);font-size:1.15rem;cursor:pointer;
+    backdrop-filter:blur(12px);
+    box-shadow:0 10px 30px rgba(0,0,0,.55), 0 0 18px var(--glow2);
+    display:grid;place-items:center;
+    transition:transform .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .admin-fab:hover{transform:scale(1.06);border-color:var(--accent);background:rgba(16,26,56,.96)}
+  .admin-fab[hidden]{display:none}
+
+  .date-modal{
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+    background:rgba(0,0,0,.45);backdrop-filter:blur(4px);
+  }
+  .date-modal[hidden]{display:none}
+  .date-card{
+    width:min(340px, 90vw);padding:18px;border-radius:18px;
+    background:rgba(8,14,34,.96);border:1px solid var(--stroke);
+    box-shadow:0 20px 60px rgba(0,0,0,.6);
+    display:flex;flex-direction:column;gap:12px;font-size:.86rem;
+  }
+  .date-card h3{
+    margin:0;font-size:.9rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);font-weight:700;
+  }
+  .date-grid{display:flex;gap:8px}
+  .date-grid select{flex:1;min-width:0}
+  .date-grid input{
+    width:96px;flex:0 0 auto;padding:9px 10px;border-radius:10px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.05);
+    color:var(--text);font-size:.86rem;outline:none;
+  }
+  .date-grid input:focus{border-color:var(--accent)}
+  .date-error{min-height:1.1em;color:#ffb3b3;font-size:.76rem;line-height:1.3}
+  .date-actions{display:flex;justify-content:flex-end;gap:8px}
+  .date-actions button{
+    padding:8px 14px;border-radius:10px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);color:var(--text);
+    font-size:.82rem;font-weight:600;cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .date-actions button:hover{background:rgba(255,255,255,.12);border-color:var(--accent)}
+  .date-actions button:active{transform:scale(.97)}
+  .date-hint{font-size:.68rem;color:var(--muted);line-height:1.35}
+
   @media (max-width: 560px){
     .card{padding:20px 14px 16px}
     .ring-wrap{width:min(420px, 92vw, 58vh)}
     .mini-timer{top:10px;left:10px;padding:8px 12px;font-size:.82rem}
+    .admin{bottom:72px;max-height:52vh}
+    .settings{bottom:72px;max-height:58vh}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -550,7 +570,6 @@
   </section>
 </main>
 
-<!-- ТРАНСЛЯЦИЯ -->
 <section class="stream" id="streamWrap" hidden>
   <video id="streamVideo" playsinline webkit-playsinline muted
          disablePictureInPicture disableRemotePlayback
@@ -569,13 +588,11 @@
   <div class="stream-msg" id="streamMsg" hidden></div>
 </section>
 
-<!-- МИНИ-ТАЙМЕР ПОВЕРХ ТРАНСЛЯЦИИ -->
 <div class="mini-timer" id="miniTimer" hidden>
   <span id="miniText">00:00:00</span>
   <span class="mini-greet" id="miniGreet">🎄 С Новым годом!</span>
 </div>
 
-<!-- НАСТРОЙКИ -->
 <button class="gear" id="gearBtn" aria-label="Настройки">⚙</button>
 
 <aside class="settings" id="settingsPanel" hidden>
@@ -610,10 +627,7 @@
 
   <div class="field">
     <label for="sourceSelectUser">Источник трансляции</label>
-    <select id="sourceSelectUser">
-      <option value="hls">Свой HLS-плеер</option>
-      <option value="iframe">Официальная страница 1tv.ru/live</option>
-    </select>
+    <select id="sourceSelectUser"></select>
   </div>
 
   <div class="field">
@@ -631,9 +645,12 @@
   </label>
 </aside>
 
-<!-- АДМИН-ПАНЕЛЬ -->
 <aside class="admin" id="adminPanel" hidden>
-  <div class="admin-title">Админ-режим</div>
+  <div class="admin-head">
+    <div class="admin-title">Админ-режим</div>
+    <button id="adminCollapseBtn" class="admin-collapse" type="button"
+            title="Свернуть" aria-label="Свернуть админ-меню">−</button>
+  </div>
 
   <div class="admin-row">
     <button data-shift="-86400000">−1 день</button>
@@ -659,6 +676,10 @@
   </div>
 
   <div class="admin-row">
+    <button id="openDateBtn" type="button">📅 Задать дату…</button>
+  </div>
+
+  <div class="admin-row">
     <button id="toggleStream">Трансляция: вкл/выкл</button>
   </div>
 
@@ -667,10 +688,29 @@
   </div>
 </aside>
 
+<button class="admin-fab" id="adminFab" type="button"
+        title="Админ-режим" aria-label="Открыть админ-меню" hidden>🛠</button>
+
+<div class="date-modal" id="dateModal" hidden>
+  <div class="date-card">
+    <h3>Установить дату</h3>
+    <div class="date-grid">
+      <select id="dateDay" aria-label="День"></select>
+      <select id="dateMonth" aria-label="Месяц"></select>
+      <input id="dateYear" type="text" placeholder="Год" autocomplete="off" aria-label="Год">
+    </div>
+    <div class="date-error" id="dateError"></div>
+    <div class="date-actions">
+      <button id="dateCancel" type="button">Отмена</button>
+      <button id="dateApply" type="button">Применить</button>
+    </div>
+    <div class="date-hint">
+      Год можно указать до н. э.: напишите BC после цифр, например «44 BC».
+    </div>
+  </div>
+</div>
+
 <script>
-/* =====================================================================
-   ГЛАВНАЯ КОНСТАНТА АДМИН-РЕЖИМА
-   ===================================================================== */
 const ENABLE_ADMIN_MODE = true;
 
 const CONFIG = {
@@ -682,35 +722,58 @@ const CONFIG = {
 };
 
 /* =====================================================================
-   РЕГИОНЫ
+   ИСТОЧНИКИ ТРАНСЛЯЦИИ (только российские)
    ===================================================================== */
+const STREAM_SOURCES = {
+  ru: {
+    label: 'Россия — основной (SD)',
+    urls: [
+      'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8'
+    ]
+  },
+  ruHd: {
+    label: 'Россия — HD',
+    urls: [
+      'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TV/variant.m3u8'
+    ]
+  },
+  ruRostelecom: {
+    label: 'Россия — Ростелеком',
+    urls: [
+      'http://hlsstr03.svc.iptv.rt.ru/hls/CH_1TV/bw1500000/variant.m3u8?version=2'
+    ]
+  },
+  reserve: {
+    label: 'Резервный (все города)',
+    urls: [
+      'https://s14131.cdn.ngenix.net/hls/CH_R41_OTT_DV_KAM_1TV/variant.m3u8',
+      'https://s14131.cdn.ngenix.net/hls/CH_R02_41REG_OTT/variant.m3u8',
+      'https://rt-sib-krsk-htlive.cdn.ngenix.net/hls/CH_R03_1TV_KRASN_KRAI/variant.m3u8',
+      'https://rt-vlg-saratov-htlive.cdn.ngenix.net/hls/CH_R03_OTT_VLG_SARATOV_1TV/variant.m3u8'
+    ],
+    regionFirst: {
+      kamchatka:   'https://s14131.cdn.ngenix.net/hls/CH_R41_OTT_DV_KAM_1TV/variant.m3u8',
+      krasnoyarsk: 'https://rt-sib-krsk-htlive.cdn.ngenix.net/hls/CH_R03_1TV_KRASN_KRAI/variant.m3u8'
+    }
+  }
+};
+
+const SOURCE_KEYS = Object.keys(STREAM_SOURCES);
+
 const REGIONS = {
-  moscow:      { name: 'Москва и МСК',    tzs: ['Europe/Moscow'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  spb:         { name: 'Санкт-Петербург', tzs: ['Europe/Moscow'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  kaliningrad: { name: 'Калининград',     tzs: ['Europe/Kaliningrad'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  samara:      { name: 'Самара',          tzs: ['Europe/Samara'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  ekb:         { name: 'Екатеринбург',    tzs: ['Asia/Yekaterinburg'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  omsk:        { name: 'Омск',            tzs: ['Asia/Omsk'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  novosib:     { name: 'Новосибирск',     tzs: ['Asia/Novosibirsk'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  krasnoyarsk: { name: 'Красноярск',      tzs: ['Asia/Krasnoyarsk'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  irkutsk:     { name: 'Иркутск',         tzs: ['Asia/Irkutsk'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  yakutsk:     { name: 'Якутск',          tzs: ['Asia/Yakutsk'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  vladivostok: { name: 'Владивосток',     tzs: ['Asia/Vladivostok'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  magadan:     { name: 'Магадан',         tzs: ['Asia/Magadan'],
-                 stream: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8' },
-  kamchatka:   { name: 'Камчатка',        tzs: ['Asia/Kamchatka'],
-                 stream: 'https://s14131.cdn.ngenix.net/hls/CH_R02_41REG_OTT/variant.m3u8' }
+  moscow:      { name: 'Москва и МСК',    tzs: ['Europe/Moscow'] },
+  spb:         { name: 'Санкт-Петербург', tzs: ['Europe/Moscow'] },
+  kaliningrad: { name: 'Калининград',     tzs: ['Europe/Kaliningrad'] },
+  samara:      { name: 'Самара',          tzs: ['Europe/Samara'] },
+  ekb:         { name: 'Екатеринбург',    tzs: ['Asia/Yekaterinburg'] },
+  omsk:        { name: 'Омск',            tzs: ['Asia/Omsk'] },
+  novosib:     { name: 'Новосибирск',     tzs: ['Asia/Novosibirsk'] },
+  krasnoyarsk: { name: 'Красноярск',      tzs: ['Asia/Krasnoyarsk'] },
+  irkutsk:     { name: 'Иркутск',         tzs: ['Asia/Irkutsk'] },
+  yakutsk:     { name: 'Якутск',          tzs: ['Asia/Yakutsk'] },
+  vladivostok: { name: 'Владивосток',     tzs: ['Asia/Vladivostok'] },
+  magadan:     { name: 'Магадан',         tzs: ['Asia/Magadan'] },
+  kamchatka:   { name: 'Камчатка',        tzs: ['Asia/Kamchatka'] }
 };
 
 const THEMES = {
@@ -757,9 +820,10 @@ const state = {
   theme: 'aurora',
   snow: 'medium',
   autoMood: true,
-  sourceMode: 'hls',     // 'hls' | 'iframe'
+  sourceMode: 'ru',
   volume: 1,
   muted: false,
+  adminCollapsed: false,
   streamActive: false,
   streamForced: false,
   streamSuppressed: false,
@@ -806,79 +870,136 @@ const volumeRange = $('volumeRange');
 const volumeHint = $('volumeHint');
 
 const adminPanel = $('adminPanel');
+const adminFab = $('adminFab');
+const adminCollapseBtn = $('adminCollapseBtn');
 const toMidnight = $('toMidnight');
 const resetTime = $('resetTime');
 const toggleStream = $('toggleStream');
 const resetSettings = $('resetSettings');
 
+const openDateBtn = $('openDateBtn');
+
+const dateModal = $('dateModal');
+const dateDay = $('dateDay');
+const dateMonth = $('dateMonth');
+const dateYear = $('dateYear');
+const dateError = $('dateError');
+const dateApply = $('dateApply');
+const dateCancel = $('dateCancel');
+
 const pad2 = (n) => String(n).padStart(2, '0');
 
-/* =====================================================================
-   ЧАСОВЫЕ ПОЯСА
-   ===================================================================== */
 function detectRegionKey() {
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  for (const [key, r] of Object.entries(REGIONS)) {
-    if (r.tzs && r.tzs.includes(tz)) return key;
-  }
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    for (const [key, r] of Object.entries(REGIONS)) {
+      if (r.tzs && r.tzs.includes(tz)) return key;
+    }
+  } catch (e) {}
   return 'moscow';
 }
 
 function getTz() {
   const r = REGIONS[state.region];
   return (r && r.tzs && r.tzs[0]) ||
-         Intl.DateTimeFormat().resolvedOptions().timeZone ||
+         (Intl.DateTimeFormat().resolvedOptions().timeZone) ||
          'UTC';
 }
 
-function getZonedParts(ts, tz) {
-  const fmt = new Intl.DateTimeFormat('en-US', {
-    timeZone: tz,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23'
-  });
-  const parts = fmt.formatToParts(new Date(ts));
-  const o = {};
-  for (const p of parts) {
-    if (p.type !== 'literal') o[p.type] = p.value;
+/* =====================================================================
+   БЕЗОПАСНЫЙ РАСЧЁТ ВРЕМЕНИ (включая BC и отрицательные годы)
+   ===================================================================== */
+function makeUTCTimestamp(year, month, day, hour, minute, second, ms) {
+  const d = new Date(0);
+  d.setUTCFullYear(year, month - 1, day);
+  d.setUTCHours(hour || 0, minute || 0, second || 0, ms || 0);
+  return d.getTime();
+}
+
+function getTzOffsetModern(ts, tz) {
+  try {
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false
+    });
+    const parts = fmt.formatToParts(new Date(ts));
+    const o = {};
+    for (const p of parts) {
+      if (p.type !== 'literal') o[p.type] = p.value;
+    }
+    let hh = parseInt(o.hour, 10);
+    if (hh === 24) hh = 0;
+    const asUTC = makeUTCTimestamp(
+      parseInt(o.year, 10),
+      parseInt(o.month, 10),
+      parseInt(o.day, 10),
+      hh,
+      parseInt(o.minute, 10),
+      parseInt(o.second, 10),
+      0
+    );
+    const tsSec = Math.floor(ts / 1000) * 1000;
+    const off = asUTC - tsSec;
+    if (isFinite(off) && Math.abs(off) <= 16 * 3600 * 1000) return off;
+  } catch (e) {}
+  return null;
+}
+
+const baseOffsetCache = new Map();
+function getRegionBaseOffsetMs(tz) {
+  if (baseOffsetCache.has(tz)) return baseOffsetCache.get(tz);
+  let off = getTzOffsetModern(Date.now(), tz);
+  if (off == null) {
+    if (tz === 'Europe/Moscow') off = 3 * 3600 * 1000;
+    else if (tz === 'Europe/Samara') off = 4 * 3600 * 1000;
+    else if (tz === 'Europe/Kaliningrad') off = 2 * 3600 * 1000;
+    else off = 0;
   }
+  baseOffsetCache.set(tz, off);
+  return off;
+}
+
+function getOffsetForTimestamp(ts, tz) {
+  const y = new Date(ts).getUTCFullYear();
+  if (isFinite(y) && y >= 1900 && y <= 2100) {
+    const off = getTzOffsetModern(ts, tz);
+    if (off != null) return off;
+  }
+  return getRegionBaseOffsetMs(tz);
+}
+
+function getZonedParts(ts, tz) {
+  const off = getOffsetForTimestamp(ts, tz);
+  const d = new Date(ts + off);
   return {
-    year: +o.year,
-    month: +o.month,
-    day: +o.day,
-    hour: +o.hour,
-    minute: +o.minute,
-    second: +o.second
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth() + 1,
+    day: d.getUTCDate(),
+    hour: d.getUTCHours(),
+    minute: d.getUTCMinutes(),
+    second: d.getUTCSeconds()
   };
 }
 
-function tzOffsetAt(ts, tz) {
-  const p = getZonedParts(ts, tz);
-  const asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-  const tsSec = Math.floor(ts / 1000) * 1000;
-  return asUTC - tsSec;
-}
-
 function zonedTimeToUtc(y, mo, d, h, mi, s, tz) {
-  const guess = Date.UTC(y, mo - 1, d, h, mi, s);
-  let offset = tzOffsetAt(guess, tz);
-  let ts = guess - offset;
-  const offset2 = tzOffsetAt(ts, tz);
-  if (offset2 !== offset) ts = guess - offset2;
+  const guess = makeUTCTimestamp(y, mo, d, h, mi, s, 0);
+  const off1 = getOffsetForTimestamp(guess, tz);
+  let ts = guess - off1;
+  const off2 = getOffsetForTimestamp(ts, tz);
+  if (off2 !== off1) ts = guess - off2;
   return ts;
 }
 
 function getNextNewYear(nowMs, tz) {
   const p = getZonedParts(nowMs, tz);
   let candidate = zonedTimeToUtc(p.year, 1, 1, 0, 0, 0, tz);
+  if (!isFinite(candidate)) return nowMs + 365 * 24 * 3600 * 1000;
   if (candidate <= nowMs) {
     candidate = zonedTimeToUtc(p.year + 1, 1, 1, 0, 0, 0, tz);
   }
+  if (!isFinite(candidate)) return nowMs + 365 * 24 * 3600 * 1000;
   return candidate;
 }
 
@@ -886,34 +1007,44 @@ function getCelebrationInfo(nowMs, tz) {
   const p = getZonedParts(nowMs, tz);
   if (p.month === 1 && p.day === 1) {
     const start = zonedTimeToUtc(p.year, 1, 1, 0, 0, 0, tz);
-    return { active: true, start, elapsed: nowMs - start, year: p.year };
+    if (isFinite(start)) {
+      return { active: true, start, elapsed: nowMs - start, year: p.year };
+    }
   }
   return { active: false };
 }
 
+function formatYear(astro) {
+  if (!isFinite(astro)) return '—';
+  if (astro <= 0) return (1 - astro) + ' до н.э.';
+  return String(astro);
+}
+
+function formatYearInput(astro) {
+  if (!isFinite(astro)) return '';
+  if (astro <= 0) return (1 - astro) + ' BC';
+  return String(astro);
+}
+
 function formatLocalTime(nowMs, tz) {
-  return new Intl.DateTimeFormat('ru-RU', {
-    timeZone: tz,
-    hour12: false,
-    hourCycle: 'h23',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit'
-  }).format(new Date(nowMs));
+  const p = getZonedParts(nowMs, tz);
+  const y = p.year <= 0 ? (1 - p.year) + ' до н.э.' : String(p.year);
+  return `${pad2(p.day)}.${pad2(p.month)}.${y} ${pad2(p.hour)}:${pad2(p.minute)}:${pad2(p.second)}`;
 }
 
 function loadState() {
   try {
-    const raw = localStorage.getItem('ny_timer_state_v6');
+    const raw = localStorage.getItem('ny_timer_state_v12');
     if (raw) {
       const s = JSON.parse(raw);
       if (s.theme && THEMES[s.theme]) state.theme = s.theme;
       if (s.snow) state.snow = s.snow;
       if (s.region && REGIONS[s.region]) state.region = s.region;
       if (typeof s.autoMood === 'boolean') state.autoMood = s.autoMood;
-      if (s.sourceMode === 'hls' || s.sourceMode === 'iframe') state.sourceMode = s.sourceMode;
+      if (s.sourceMode && STREAM_SOURCES[s.sourceMode]) state.sourceMode = s.sourceMode;
       if (typeof s.volume === 'number') state.volume = Math.min(1, Math.max(0, s.volume));
       if (typeof s.muted === 'boolean') state.muted = s.muted;
+      if (typeof s.adminCollapsed === 'boolean') state.adminCollapsed = s.adminCollapsed;
     }
   } catch (e) {}
   if (!state.region) state.region = detectRegionKey();
@@ -921,141 +1052,164 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem('ny_timer_state_v6', JSON.stringify({
+    localStorage.setItem('ny_timer_state_v12', JSON.stringify({
       theme: state.theme,
       snow: state.snow,
       region: state.region,
       autoMood: state.autoMood,
       sourceMode: state.sourceMode,
       volume: state.volume,
-      muted: state.muted
+      muted: state.muted,
+      adminCollapsed: state.adminCollapsed
     }));
   } catch (e) {}
 }
 
 /* =====================================================================
-   ГИРЛЯНДА
+   ГИРЛЯНДА (без getPointAtLength)
    ===================================================================== */
 function buildGarland() {
   const svg = $('garland');
   if (!svg) return;
-  svg.innerHTML = '';
 
-  const NS = 'http://www.w3.org/2000/svg';
-  const wireD = 'M 6 10 Q 153 40 300 10 Q 447 40 594 10';
+  try {
+    svg.innerHTML = '';
 
-  const defs = document.createElementNS(NS, 'defs');
-  const filter = document.createElementNS(NS, 'filter');
-  filter.setAttribute('id', 'bulbGlow');
-  filter.setAttribute('x', '-150%');
-  filter.setAttribute('y', '-150%');
-  filter.setAttribute('width', '400%');
-  filter.setAttribute('height', '400%');
+    const NS = 'http://www.w3.org/2000/svg';
+    const wireD = 'M 6 10 Q 153 40 300 10 Q 447 40 594 10';
 
-  const feGauss = document.createElementNS(NS, 'feGaussianBlur');
-  feGauss.setAttribute('stdDeviation', '2.2');
-  feGauss.setAttribute('result', 'blur');
+    const defs = document.createElementNS(NS, 'defs');
+    const filter = document.createElementNS(NS, 'filter');
+    filter.setAttribute('id', 'bulbGlow');
+    filter.setAttribute('x', '-150%');
+    filter.setAttribute('y', '-150%');
+    filter.setAttribute('width', '400%');
+    filter.setAttribute('height', '400%');
 
-  const feMerge = document.createElementNS(NS, 'feMerge');
-  const mn1 = document.createElementNS(NS, 'feMergeNode');
-  mn1.setAttribute('in', 'blur');
-  const mn2 = document.createElementNS(NS, 'feMergeNode');
-  mn2.setAttribute('in', 'SourceGraphic');
-  feMerge.appendChild(mn1);
-  feMerge.appendChild(mn2);
+    const feGauss = document.createElementNS(NS, 'feGaussianBlur');
+    feGauss.setAttribute('stdDeviation', '2.2');
+    feGauss.setAttribute('result', 'blur');
 
-  filter.appendChild(feGauss);
-  filter.appendChild(feMerge);
-  defs.appendChild(filter);
-  svg.appendChild(defs);
+    const feMerge = document.createElementNS(NS, 'feMerge');
+    const mn1 = document.createElementNS(NS, 'feMergeNode');
+    mn1.setAttribute('in', 'blur');
+    const mn2 = document.createElementNS(NS, 'feMergeNode');
+    mn2.setAttribute('in', 'SourceGraphic');
+    feMerge.appendChild(mn1);
+    feMerge.appendChild(mn2);
 
-  const wireGlow = document.createElementNS(NS, 'path');
-  wireGlow.setAttribute('d', wireD);
-  wireGlow.setAttribute('fill', 'none');
-  wireGlow.setAttribute('stroke', 'rgba(160,210,255,.16)');
-  wireGlow.setAttribute('stroke-width', '4');
-  wireGlow.setAttribute('stroke-linecap', 'round');
-  svg.appendChild(wireGlow);
+    filter.appendChild(feGauss);
+    filter.appendChild(feMerge);
+    defs.appendChild(filter);
+    svg.appendChild(defs);
 
-  const wire = document.createElementNS(NS, 'path');
-  wire.setAttribute('id', 'garlandWire');
-  wire.setAttribute('d', wireD);
-  wire.setAttribute('fill', 'none');
-  wire.setAttribute('stroke', 'rgba(215,232,255,.5)');
-  wire.setAttribute('stroke-width', '1.4');
-  wire.setAttribute('stroke-linecap', 'round');
-  svg.appendChild(wire);
+    const wireGlow = document.createElementNS(NS, 'path');
+    wireGlow.setAttribute('d', wireD);
+    wireGlow.setAttribute('fill', 'none');
+    wireGlow.setAttribute('stroke', 'rgba(160,210,255,.16)');
+    wireGlow.setAttribute('stroke-width', '4');
+    wireGlow.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(wireGlow);
 
-  [6, 300, 594].forEach((x) => {
-    const pin = document.createElementNS(NS, 'circle');
-    pin.setAttribute('cx', x);
-    pin.setAttribute('cy', '10');
-    pin.setAttribute('r', '2.2');
-    pin.setAttribute('fill', '#dbe9ff');
-    pin.setAttribute('opacity', '0.85');
-    svg.appendChild(pin);
-  });
+    const wire = document.createElementNS(NS, 'path');
+    wire.setAttribute('d', wireD);
+    wire.setAttribute('fill', 'none');
+    wire.setAttribute('stroke', 'rgba(215,232,255,.5)');
+    wire.setAttribute('stroke-width', '1.4');
+    wire.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(wire);
 
-  const totalLen = typeof wire.getTotalLength === 'function' ? wire.getTotalLength() : 600;
-  const bulbCount = 21;
-  const colors = ['#ffd27a', '#ff7a99', '#6ee7ff', '#a78bfa', '#7dffb2', '#ffa45c'];
+    [6, 300, 594].forEach((x) => {
+      const pin = document.createElementNS(NS, 'circle');
+      pin.setAttribute('cx', x);
+      pin.setAttribute('cy', '10');
+      pin.setAttribute('r', '2.2');
+      pin.setAttribute('fill', '#dbe9ff');
+      pin.setAttribute('opacity', '0.85');
+      svg.appendChild(pin);
+    });
 
-  for (let i = 1; i < bulbCount; i++) {
-    const t = i / bulbCount;
-    const pt = typeof wire.getPointAtLength === 'function'
-      ? wire.getPointAtLength(totalLen * t)
-      : { x: t * 600, y: 10 };
-    const x = pt.x;
-    const y = pt.y;
-    const c = colors[i % colors.length];
+    function qpoint(p0, c, p1, t) {
+      const u = 1 - t;
+      return {
+        x: u * u * p0.x + 2 * u * t * c.x + t * t * p1.x,
+        y: u * u * p0.y + 2 * u * t * c.y + t * t * p1.y
+      };
+    }
 
-    const socket = document.createElementNS(NS, 'rect');
-    socket.setAttribute('x', (x - 1.4).toFixed(2));
-    socket.setAttribute('y', (y - 1.3).toFixed(2));
-    socket.setAttribute('width', '2.8');
-    socket.setAttribute('height', '3.4');
-    socket.setAttribute('rx', '1');
-    socket.setAttribute('fill', 'rgba(10,16,34,.85)');
-    socket.setAttribute('stroke', 'rgba(200,220,255,.35)');
-    socket.setAttribute('stroke-width', '0.5');
-    svg.appendChild(socket);
+    const p0 = { x: 6, y: 10 };
+    const c1 = { x: 153, y: 40 };
+    const p1 = { x: 300, y: 10 };
+    const c2 = { x: 447, y: 40 };
+    const p2 = { x: 594, y: 10 };
 
-    const g = document.createElementNS(NS, 'g');
-    g.setAttribute('filter', 'url(#bulbGlow)');
+    const colors = ['#ffd27a', '#ff7a99', '#6ee7ff', '#a78bfa', '#7dffb2', '#ffa45c'];
+    let idx = 0;
 
-    const halo = document.createElementNS(NS, 'circle');
-    halo.setAttribute('cx', x.toFixed(2));
-    halo.setAttribute('cy', (y + 2.5).toFixed(2));
-    halo.setAttribute('r', '5.4');
-    halo.setAttribute('fill', c);
-    halo.setAttribute('opacity', '0.28');
+    for (let side = 0; side < 2; side++) {
+      const start = side === 0 ? p0 : p1;
+      const ctrl = side === 0 ? c1 : c2;
+      const end = side === 0 ? p1 : p2;
 
-    const core = document.createElementNS(NS, 'circle');
-    core.setAttribute('cx', x.toFixed(2));
-    core.setAttribute('cy', (y + 2.5).toFixed(2));
-    core.setAttribute('r', '2.9');
-    core.setAttribute('fill', c);
-    core.setAttribute('opacity', '0.95');
+      for (let i = 1; i <= 10; i++) {
+        const t = i / 11;
+        const pt = qpoint(start, ctrl, end, t);
+        const x = pt.x;
+        const y = pt.y;
+        const c = colors[idx % colors.length];
+        idx++;
 
-    const spark = document.createElementNS(NS, 'circle');
-    spark.setAttribute('cx', (x - 0.6).toFixed(2));
-    spark.setAttribute('cy', (y + 1.9).toFixed(2));
-    spark.setAttribute('r', '0.95');
-    spark.setAttribute('fill', '#ffffff');
-    spark.setAttribute('opacity', '0.85');
+        const socket = document.createElementNS(NS, 'rect');
+        socket.setAttribute('x', (x - 1.4).toFixed(2));
+        socket.setAttribute('y', (y - 1.3).toFixed(2));
+        socket.setAttribute('width', '2.8');
+        socket.setAttribute('height', '3.4');
+        socket.setAttribute('rx', '1');
+        socket.setAttribute('fill', 'rgba(10,16,34,.85)');
+        socket.setAttribute('stroke', 'rgba(200,220,255,.35)');
+        socket.setAttribute('stroke-width', '0.5');
+        svg.appendChild(socket);
 
-    const anim = document.createElementNS(NS, 'animate');
-    anim.setAttribute('attributeName', 'opacity');
-    anim.setAttribute('values', '0.55;1;0.6;1;0.55');
-    anim.setAttribute('dur', (1.8 + (i % 5) * 0.32).toFixed(2) + 's');
-    anim.setAttribute('begin', (i * 0.14).toFixed(2) + 's');
-    anim.setAttribute('repeatCount', 'indefinite');
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('filter', 'url(#bulbGlow)');
 
-    g.appendChild(halo);
-    g.appendChild(core);
-    g.appendChild(spark);
-    g.appendChild(anim);
-    svg.appendChild(g);
+        const halo = document.createElementNS(NS, 'circle');
+        halo.setAttribute('cx', x.toFixed(2));
+        halo.setAttribute('cy', (y + 2.5).toFixed(2));
+        halo.setAttribute('r', '5.4');
+        halo.setAttribute('fill', c);
+        halo.setAttribute('opacity', '0.28');
+
+        const core = document.createElementNS(NS, 'circle');
+        core.setAttribute('cx', x.toFixed(2));
+        core.setAttribute('cy', (y + 2.5).toFixed(2));
+        core.setAttribute('r', '2.9');
+        core.setAttribute('fill', c);
+        core.setAttribute('opacity', '0.95');
+
+        const spark = document.createElementNS(NS, 'circle');
+        spark.setAttribute('cx', (x - 0.6).toFixed(2));
+        spark.setAttribute('cy', (y + 1.9).toFixed(2));
+        spark.setAttribute('r', '0.95');
+        spark.setAttribute('fill', '#ffffff');
+        spark.setAttribute('opacity', '0.85');
+
+        const anim = document.createElementNS(NS, 'animate');
+        anim.setAttribute('attributeName', 'opacity');
+        anim.setAttribute('values', '0.55;1;0.6;1;0.55');
+        anim.setAttribute('dur', (1.8 + (idx % 5) * 0.32).toFixed(2) + 's');
+        anim.setAttribute('begin', (idx * 0.14).toFixed(2) + 's');
+        anim.setAttribute('repeatCount', 'indefinite');
+
+        g.appendChild(halo);
+        g.appendChild(core);
+        g.appendChild(spark);
+        g.appendChild(anim);
+        svg.appendChild(g);
+      }
+    }
+  } catch (e) {
+    console.warn('Garland build error', e);
   }
 }
 
@@ -1063,7 +1217,7 @@ function buildGarland() {
    ТЕМА
    ===================================================================== */
 function hexToRgb(hex) {
-  const m = hex.match(/^#([0-9a-f]{6})$/i);
+  const m = String(hex).match(/^#([0-9a-f]{6})$/i);
   if (!m) return [255, 255, 255];
   const n = parseInt(m[1], 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -1139,12 +1293,14 @@ function applyTimeMood(left) {
    СНЕГ
    ===================================================================== */
 const snowCanvas = $('snow');
-const sctx = snowCanvas.getContext('2d');
+const sctx = snowCanvas ? snowCanvas.getContext('2d') : null;
 const SNOW_COUNTS = { off: 0, low: 45, medium: 95, high: 165, storm: 270 };
-const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReduced = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || false;
 
 let flakes = [];
 let snowRaf = null;
+let spriteFar = null;
+let spriteNear = null;
 
 function makeSprite(size, blur) {
   const c = document.createElement('canvas');
@@ -1163,10 +1319,8 @@ function makeSprite(size, blur) {
   return c;
 }
 
-const spriteFar = makeSprite(16, false);
-const spriteNear = makeSprite(32, true);
-
 function snowResize() {
+  if (!snowCanvas || !sctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   snowCanvas.width = Math.floor(innerWidth * dpr);
   snowCanvas.height = Math.floor(innerHeight * dpr);
@@ -1195,6 +1349,7 @@ function makeFlakes(n) {
 }
 
 function drawSnow(t) {
+  if (!sctx) return;
   sctx.clearRect(0, 0, innerWidth, innerHeight);
   const boost = state.snow === 'storm' ? 1.8 : 1;
 
@@ -1210,6 +1365,7 @@ function drawSnow(t) {
     if (f.x < -f.r * 2) f.x = innerWidth + f.r * 2;
 
     const sprite = f.near ? spriteNear : spriteFar;
+    if (!sprite) continue;
     sctx.globalAlpha = f.alpha;
     sctx.drawImage(sprite, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
   }
@@ -1219,18 +1375,21 @@ function drawSnow(t) {
 
 function startSnow() {
   const n = SNOW_COUNTS[state.snow] ?? 95;
-  cancelAnimationFrame(snowRaf);
-  if (prefersReduced || n === 0) {
-    sctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (snowRaf) cancelAnimationFrame(snowRaf);
+  snowRaf = null;
+  if (!sctx || prefersReduced || n === 0) {
+    if (sctx) sctx.clearRect(0, 0, innerWidth, innerHeight);
     flakes = [];
     return;
   }
+  if (!spriteFar) spriteFar = makeSprite(16, false);
+  if (!spriteNear) spriteNear = makeSprite(32, true);
   makeFlakes(n);
   snowRaf = requestAnimationFrame(drawSnow);
 }
 
 /* =====================================================================
-   РЕГИОН И ТРАНСЛЯЦИЯ
+   РЕГИОН И ИСТОЧНИКИ
    ===================================================================== */
 function fillRegionSelects() {
   const opts = Object.entries(REGIONS)
@@ -1244,6 +1403,15 @@ function fillRegionSelects() {
   updateRegionLabels();
 }
 
+function fillSourceSelect() {
+  if (!sourceSelectUser) return;
+  const opts = SOURCE_KEYS
+    .map((k) => `<option value="${k}">${STREAM_SOURCES[k].label}</option>`)
+    .join('');
+  sourceSelectUser.innerHTML = opts;
+  sourceSelectUser.value = state.sourceMode;
+}
+
 function updateRegionLabels() {
   const r = REGIONS[state.region];
   if (regionLabelEl) regionLabelEl.textContent = 'Регион: ' + (r ? r.name : '—');
@@ -1251,10 +1419,19 @@ function updateRegionLabels() {
   if (tzLabelEl) tzLabelEl.textContent = getTz();
 }
 
+/* =====================================================================
+   ТРАНСЛЯЦИЯ: перебор URL внутри источника → перебор источников
+   ===================================================================== */
 let hlsInstance = null;
 let allowSeek = false;
 let lastVideoTime = 0;
 let lastProgressAt = Date.now();
+let streamRetryCount = 0;
+
+let triedSources = new Set();
+let currentSourceKey = null;
+let currentUrls = [];
+let currentUrlIndex = 0;
 
 function getLiveEdge() {
   if (hlsInstance && typeof hlsInstance.liveSyncPosition === 'number' && isFinite(hlsInstance.liveSyncPosition)) {
@@ -1277,28 +1454,25 @@ function jumpVideoToLive() {
   setTimeout(() => { allowSeek = false; }, 500);
 }
 
-function applyVolumeToVideo() {
+function applyVolumeToVideo(forceMuted) {
   if (!streamVideo) return;
   streamVideo.volume = state.volume;
-  streamVideo.muted = state.muted;
+  streamVideo.muted = forceMuted ? true : state.muted;
 }
 
 function updateVolumeUI() {
-  const isIframe = state.sourceMode === 'iframe';
   if (volumeRange) {
     volumeRange.value = String(state.volume);
-    volumeRange.disabled = isIframe;
+    volumeRange.disabled = false;
   }
   if (muteBtn) {
-    muteBtn.disabled = isIframe;
+    muteBtn.disabled = false;
     muteBtn.textContent =
       (state.muted || state.volume === 0) ? '🔇' :
       (state.volume < 0.5 ? '🔉' : '🔊');
   }
   if (volumeHint) {
-    volumeHint.textContent = isIframe
-      ? 'Для официальной страницы 1tv.ru громкость регулируется внутри самого сайта/системы.'
-      : 'Громкость встроенного HLS-плеера.';
+    volumeHint.textContent = 'Громкость встроенного HLS-плеера.';
   }
 }
 
@@ -1307,6 +1481,155 @@ function destroyHls() {
     try { hlsInstance.destroy(); } catch (e) {}
     hlsInstance = null;
   }
+}
+
+function showStreamMessage(html) {
+  if (!streamMsg) return;
+  streamMsg.innerHTML = html;
+  streamMsg.hidden = false;
+}
+
+function resetStreamAttempts() {
+  triedSources = new Set();
+  currentSourceKey = null;
+  currentUrls = [];
+  currentUrlIndex = 0;
+}
+
+function tryLoadCurrentSource() {
+  const src = STREAM_SOURCES[state.sourceMode];
+  if (!src || !src.urls || !src.urls.length) {
+    tryNextSource();
+    return;
+  }
+  currentSourceKey = state.sourceMode;
+  currentUrls = src.urls.slice();
+
+  if (src.regionFirst && src.regionFirst[state.region]) {
+    const pref = src.regionFirst[state.region];
+    currentUrls = [pref].concat(currentUrls.filter((u) => u !== pref));
+  }
+
+  currentUrlIndex = 0;
+  triedSources.add(state.sourceMode);
+  loadCurrentUrl();
+}
+
+function loadCurrentUrl() {
+  if (!currentUrls.length) {
+    tryNextSource();
+    return;
+  }
+  if (currentUrlIndex >= currentUrls.length) {
+    tryNextSource();
+    return;
+  }
+  const url = currentUrls[currentUrlIndex];
+  actuallyLoadUrl(url);
+}
+
+function tryNextSource() {
+  const currentIdx = SOURCE_KEYS.indexOf(currentSourceKey || state.sourceMode);
+  for (let i = 1; i <= SOURCE_KEYS.length; i++) {
+    const k = SOURCE_KEYS[(currentIdx + i) % SOURCE_KEYS.length];
+    if (!triedSources.has(k)) {
+      state.sourceMode = k;
+      if (sourceSelectUser) sourceSelectUser.value = k;
+      saveState();
+      tryLoadCurrentSource();
+      return;
+    }
+  }
+  streamVideo.hidden = true;
+  showStreamMessage(
+    'Не удалось открыть поток.<br>' +
+    'Выберите другой источник в настройках ⚙ или проверьте сеть.'
+  );
+}
+
+function actuallyLoadUrl(url) {
+  streamMsg.hidden = true;
+  streamVideo.hidden = true;
+  streamFrame.hidden = true;
+  destroyHls();
+  streamRetryCount = 0;
+
+  if (!url) {
+    currentUrlIndex++;
+    loadCurrentUrl();
+    return;
+  }
+
+  streamVideo.hidden = false;
+  applyVolumeToVideo(true);
+
+  if (window.Hls && window.Hls.isSupported()) {
+    hlsInstance = new window.Hls({
+      lowLatencyMode: true,
+      liveSyncDurationCount: 1,
+      liveMaxLatencyDurationCount: 3,
+      maxLiveSyncPlaybackRate: 1
+    });
+
+    hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+      streamRetryCount = 0;
+      if (state.streamActivated) {
+        streamVideo.muted = state.muted;
+        streamVideo.volume = state.volume;
+        streamVideo.play().catch(() => {});
+        setTimeout(jumpVideoToLive, 1200);
+      }
+    });
+
+    hlsInstance.on(window.Hls.Events.LEVEL_LOADED, () => {
+      if (state.streamActivated) {
+        const edge = getLiveEdge();
+        if (edge != null && streamVideo.currentTime < edge - CONFIG.liveMaxLagSec) {
+          jumpVideoToLive();
+        }
+      }
+    });
+
+    hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
+      if (!data || !data.fatal) return;
+
+      if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && streamRetryCount < 1) {
+        streamRetryCount++;
+        try { hlsInstance.startLoad(); return; } catch (e) {}
+      }
+      if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && streamRetryCount < 1) {
+        streamRetryCount++;
+        try { hlsInstance.recoverMediaError(); return; } catch (e) {}
+      }
+
+      currentUrlIndex++;
+      loadCurrentUrl();
+    });
+
+    try {
+      hlsInstance.loadSource(url);
+      hlsInstance.attachMedia(streamVideo);
+    } catch (e) {
+      currentUrlIndex++;
+      loadCurrentUrl();
+      return;
+    }
+  } else {
+    streamVideo.src = url;
+    streamVideo.load();
+    streamVideo.addEventListener('error', () => {
+      currentUrlIndex++;
+      loadCurrentUrl();
+    }, { once: true });
+  }
+
+  lastProgressAt = Date.now();
+  lastVideoTime = 0;
+}
+
+function loadStream() {
+  resetStreamAttempts();
+  tryLoadCurrentSource();
 }
 
 function startStream(force) {
@@ -1335,147 +1658,67 @@ function stopStream() {
   card.hidden = false;
 
   destroyHls();
+  resetStreamAttempts();
 
-  streamVideo.pause();
-  streamVideo.removeAttribute('src');
-  streamVideo.load();
+  try {
+    streamVideo.pause();
+    streamVideo.removeAttribute('src');
+    streamVideo.load();
+  } catch (e) {}
   streamVideo.hidden = true;
 
-  streamFrame.src = 'about:blank';
+  try {
+    streamFrame.src = 'about:blank';
+  } catch (e) {}
   streamFrame.hidden = true;
   streamMsg.hidden = true;
   streamActivate.hidden = false;
   allowSeek = false;
 }
 
-function loadStream() {
-  const r = REGIONS[state.region];
-  const url = r && r.stream;
-
-  streamMsg.hidden = true;
-  streamVideo.hidden = true;
-  streamFrame.hidden = true;
-  destroyHls();
-
-  if (state.sourceMode === 'iframe') {
-    streamFrame.hidden = false;
-    // Загружаем iframe только после нажатия «Включить», чтобы не было
-    // взаимодействия с чужим плеером до старта.
-    streamFrame.dataset.src = 'https://www.1tv.ru/live';
-    if (state.streamActivated) {
-      streamFrame.src = 'https://www.1tv.ru/live?autoplay=1';
-    } else {
-      streamFrame.src = 'about:blank';
-    }
-    return;
-  }
-
-  if (!url) {
-    streamMsg.hidden = false;
-    streamMsg.innerHTML =
-      `Поток для региона «${r ? r.name : '—'}» не настроен.<br>` +
-      `Впишите URL в <code>REGIONS["${state.region}"].stream</code> ` +
-      `или выберите официальную страницу 1tv.ru/live в настройках.`;
-    return;
-  }
-
-  streamVideo.hidden = false;
-  applyVolumeToVideo();
-
-  if (window.Hls && window.Hls.isSupported()) {
-    hlsInstance = new window.Hls({
-      lowLatencyMode: true,
-      liveSyncDurationCount: 1,
-      liveMaxLatencyDurationCount: 3,
-      maxLiveSyncPlaybackRate: 1
-    });
-
-    hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-      if (state.streamActivated) {
-        streamVideo.play().catch(() => {});
-        setTimeout(jumpVideoToLive, 1200);
-      }
-    });
-
-    hlsInstance.on(window.Hls.Events.LEVEL_LOADED, () => {
-      if (state.streamActivated) {
-        const edge = getLiveEdge();
-        if (edge != null && streamVideo.currentTime < edge - CONFIG.liveMaxLagSec) {
-          jumpVideoToLive();
-        }
-      }
-    });
-
-    hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
-      if (!data || !data.fatal) return;
-      if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-        try { hlsInstance.startLoad(); } catch (e) { loadStream(); }
-      } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-        try { hlsInstance.recoverMediaError(); } catch (e) { loadStream(); }
-      } else {
-        loadStream();
-      }
-    });
-
-    hlsInstance.loadSource(url);
-    hlsInstance.attachMedia(streamVideo);
-  } else {
-    streamVideo.src = url;
-  }
-
-  lastProgressAt = Date.now();
-  lastVideoTime = 0;
-}
-
 function activateStream() {
   state.streamActivated = true;
   streamActivate.hidden = true;
 
-  if (state.sourceMode === 'iframe') {
-    streamFrame.src = 'https://www.1tv.ru/live?autoplay=1';
-    return;
-  }
-
   if (!streamVideo.hidden) {
-    applyVolumeToVideo();
+    streamVideo.muted = state.muted;
+    streamVideo.volume = state.volume;
     const p = streamVideo.play();
     if (p && p.catch) p.catch(() => {});
     setTimeout(jumpVideoToLive, 800);
   }
 }
 
-/* Синхронизация с прямым эфиром раз в 30 секунд */
 function syncLive() {
   if (!state.streamActive) return;
+  if (streamVideo.hidden) return;
+  if (!state.streamActivated) return;
 
-  if (state.sourceMode === 'hls' && !streamVideo.hidden) {
-    if (!state.streamActivated) return;
+  if (streamVideo.paused) {
+    streamVideo.play().catch(() => {});
+  }
 
-    if (streamVideo.paused) {
-      streamVideo.play().catch(() => {});
+  const edge = getLiveEdge();
+  if (edge != null && streamVideo.currentTime < edge - CONFIG.liveMaxLagSec) {
+    jumpVideoToLive();
+  }
+
+  if (streamVideo.currentTime !== lastVideoTime) {
+    lastVideoTime = streamVideo.currentTime;
+    lastProgressAt = Date.now();
+  } else if (Date.now() - lastProgressAt > CONFIG.liveSyncIntervalMs) {
+    const wasActivated = state.streamActivated;
+    loadStream();
+    state.streamActivated = wasActivated;
+    if (wasActivated) {
+      setTimeout(() => {
+        streamVideo.muted = state.muted;
+        streamVideo.volume = state.volume;
+        streamVideo.play().catch(() => {});
+        setTimeout(jumpVideoToLive, 1000);
+      }, 1500);
     }
-
-    const edge = getLiveEdge();
-    if (edge != null && streamVideo.currentTime < edge - CONFIG.liveMaxLagSec) {
-      jumpVideoToLive();
-    }
-
-    if (streamVideo.currentTime !== lastVideoTime) {
-      lastVideoTime = streamVideo.currentTime;
-      lastProgressAt = Date.now();
-    } else if (Date.now() - lastProgressAt > CONFIG.liveSyncIntervalMs) {
-      // Поток завис — перезагружаем
-      const wasActivated = state.streamActivated;
-      loadStream();
-      state.streamActivated = wasActivated;
-      if (wasActivated) {
-        setTimeout(() => {
-          streamVideo.play().catch(() => {});
-          setTimeout(jumpVideoToLive, 1000);
-        }, 1500);
-      }
-      lastProgressAt = Date.now();
-    }
+    lastProgressAt = Date.now();
   }
 }
 
@@ -1506,10 +1749,11 @@ function resetTimeOffset() {
    ГЛАВНЫЙ ЦИКЛ
    ===================================================================== */
 let lastSec = -1;
+let lastLeft = 0;
 const RING_C = 2 * Math.PI * 54;
 
 function updateTimerTexts(left) {
-  const totalSec = Math.floor(left / 1000);
+  const totalSec = Math.max(0, Math.floor(left / 1000));
   const d = Math.floor(totalSec / 86400);
   const h = Math.floor((totalSec % 86400) / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
@@ -1524,86 +1768,203 @@ function updateTimerTexts(left) {
 }
 
 function frame() {
+  try {
+    const tz = getTz();
+    const nowMs = Date.now() + (isFinite(state.offsetMs) ? state.offsetMs : 0);
+
+    const target = getNextNewYear(nowMs, tz);
+    let left = target - nowMs;
+    if (!isFinite(left)) left = 0;
+    const celebration = getCelebrationInfo(nowMs, tz);
+
+    const YEAR_MS = 365.25 * 24 * 3600 * 1000;
+    const progress = celebration.active
+      ? 1
+      : (1 - Math.min(1, Math.max(0, left / YEAR_MS)));
+
+    ringFg.style.strokeDasharray = String(RING_C);
+    ringFg.style.strokeDashoffset = String(RING_C * (1 - progress));
+
+    const angle = progress * Math.PI * 2;
+    ringSpark.setAttribute('cx', (60 + 54 * Math.cos(angle)).toFixed(2));
+    ringSpark.setAttribute('cy', (60 + 54 * Math.sin(angle)).toFixed(2));
+
+    const beforeNY = !celebration.active;
+
+    card.classList.toggle('near', beforeNY && left > 0 && left <= 24 * 3600 * 1000);
+    card.classList.toggle('sooner', beforeNY && left > 0 && left <= 3600 * 1000);
+    card.classList.toggle('final', beforeNY && left > 0 && left <= CONFIG.tickLastSeconds * 1000);
+
+    if (celebration.active) {
+      document.body.classList.add('is-newyear');
+      timerEl.hidden = true;
+      greetingEl.hidden = false;
+      nyYearEl.textContent = formatYear(celebration.year);
+
+      const totalSec = Math.max(0, Math.floor(celebration.elapsed / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      subEl.textContent = 'С Новым годом! Прошло: ' + `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+      miniTimer.classList.add('newyear');
+    } else {
+      document.body.classList.remove('is-newyear');
+      timerEl.hidden = false;
+      greetingEl.hidden = true;
+      subEl.textContent = 'До Нового года по вашему местному времени';
+      miniTimer.classList.remove('newyear');
+    }
+
+    const secNow = Math.floor(nowMs / 1000);
+    if (secNow !== lastSec) {
+      lastSec = secNow;
+      lastLeft = celebration.active ? 0 : left;
+      if (!celebration.active) updateTimerTexts(left);
+      localTimeEl.textContent = formatLocalTime(nowMs, tz);
+      applyTimeMood(celebration.active ? 0 : left);
+    }
+
+    const streamWindowBefore =
+      !celebration.active &&
+      left > 0 &&
+      left <= CONFIG.streamStartMinutesBefore * 60 * 1000;
+
+    const streamWindowAfter =
+      celebration.active &&
+      celebration.elapsed <= CONFIG.streamAfterMidnightMs;
+
+    const autoShould = streamWindowBefore || streamWindowAfter;
+
+    if (!autoShould) state.streamSuppressed = false;
+
+    if (!state.streamActive) {
+      if (state.streamForced) {
+        startStream(true);
+      } else if (autoShould && !state.streamSuppressed) {
+        startStream(false);
+      }
+    } else {
+      if (!state.streamForced && !autoShould) {
+        stopStream();
+      }
+    }
+  } catch (e) {
+    console.warn('Frame error', e);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   РУЧНОЕ ЗАДАНИЕ ДАТЫ
+   ===================================================================== */
+function parseYearInput(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return { ok: false, error: 'Введите год' };
+
+  const m = s.match(/^(-?\d+)\s*(BC|BCE)?$/i);
+  if (!m) return { ok: false, error: 'Неверный формат года' };
+
+  let num = parseInt(m[1], 10);
+  const isBC = !!m[2];
+
+  if (isBC) {
+    if (num < 1) return { ok: false, error: 'Год до н. э. должен быть ≥ 1' };
+    num = 1 - num;
+  }
+
+  if (!isFinite(num) || num < -271000 || num > 275000) {
+    return { ok: false, error: 'Год вне допустимого диапазона' };
+  }
+
+  return { ok: true, year: num };
+}
+
+function daysInMonth(year, month) {
+  const mdays = [31,28,31,30,31,30,31,31,30,31,30,31];
+  if (month === 2) {
+    const leap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    return leap ? 29 : 28;
+  }
+  return mdays[month - 1];
+}
+
+const MONTH_NAMES = [
+  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+];
+
+function buildDateSelects() {
+  if (!dateDay || !dateMonth) return;
+
+  if (!dateDay.options.length) {
+    let html = '';
+    for (let i = 1; i <= 31; i++) {
+      html += `<option value="${i}">${i}</option>`;
+    }
+    dateDay.innerHTML = html;
+  }
+
+  if (!dateMonth.options.length) {
+    let html = '';
+    for (let i = 1; i <= 12; i++) {
+      html += `<option value="${i}">${MONTH_NAMES[i - 1]}</option>`;
+    }
+    dateMonth.innerHTML = html;
+  }
+}
+
+function showDateModal() {
+  buildDateSelects();
+  const tz = getTz();
+  const p = getZonedParts(Date.now() + state.offsetMs, tz);
+
+  dateDay.value = String(p.day);
+  dateMonth.value = String(p.month);
+  dateYear.value = formatYearInput(p.year);
+  dateError.textContent = '';
+
+  dateModal.hidden = false;
+  try { dateYear.focus(); } catch (e) {}
+}
+
+function applyDateFromMenu() {
+  const day = parseInt(dateDay.value, 10);
+  const month = parseInt(dateMonth.value, 10);
+  const parsed = parseYearInput(dateYear.value);
+
+  if (!parsed.ok) {
+    dateError.textContent = parsed.error;
+    return;
+  }
+
+  const astro = parsed.year;
+
+  if (month < 1 || month > 12) {
+    dateError.textContent = 'Неверный месяц';
+    return;
+  }
+
+  const maxDay = daysInMonth(astro, month);
+  if (day < 1 || day > maxDay) {
+    dateError.textContent = 'В этом месяце нет такого дня';
+    return;
+  }
+
   const tz = getTz();
   const nowMs = Date.now() + state.offsetMs;
+  const p = getZonedParts(nowMs, tz);
 
-  const target = getNextNewYear(nowMs, tz);
-  const left = target - nowMs;
-  const celebration = getCelebrationInfo(nowMs, tz);
-
-  const YEAR_MS = 365.25 * 24 * 3600 * 1000;
-  const progress = celebration.active
-    ? 1
-    : (1 - Math.min(1, Math.max(0, left / YEAR_MS)));
-
-  ringFg.style.strokeDasharray = RING_C;
-  ringFg.style.strokeDashoffset = RING_C * (1 - progress);
-
-  const angle = progress * Math.PI * 2;
-  ringSpark.setAttribute('cx', (60 + 54 * Math.cos(angle)).toFixed(2));
-  ringSpark.setAttribute('cy', (60 + 54 * Math.sin(angle)).toFixed(2));
-
-  const beforeNY = !celebration.active;
-
-  card.classList.toggle('near', beforeNY && left > 0 && left <= 24 * 3600 * 1000);
-  card.classList.toggle('sooner', beforeNY && left > 0 && left <= 3600 * 1000);
-  card.classList.toggle('final', beforeNY && left > 0 && left <= CONFIG.tickLastSeconds * 1000);
-
-  if (celebration.active) {
-    applyTimeMood(0);
-    document.body.classList.add('is-newyear');
-    timerEl.hidden = true;
-    greetingEl.hidden = false;
-    nyYearEl.textContent = String(celebration.year);
-
-    const totalSec = Math.floor(celebration.elapsed / 1000);
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    subEl.textContent = 'С Новым годом! Прошло: ' + `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
-    miniTimer.classList.add('newyear');
-  } else {
-    applyTimeMood(left);
-    document.body.classList.remove('is-newyear');
-    timerEl.hidden = false;
-    greetingEl.hidden = true;
-    subEl.textContent = 'До Нового года по вашему местному времени';
-    miniTimer.classList.remove('newyear');
+  const targetLocal = zonedTimeToUtc(astro, month, day, p.hour, p.minute, p.second, tz);
+  if (!isFinite(targetLocal)) {
+    dateError.textContent = 'Дата вне допустимого диапазона';
+    return;
   }
 
-  const secNow = Math.floor(nowMs / 1000);
-  if (secNow !== lastSec) {
-    lastSec = secNow;
-    if (!celebration.active) updateTimerTexts(left);
-    localTimeEl.textContent = formatLocalTime(nowMs, tz);
-  }
+  state.offsetMs = targetLocal - Date.now();
+  state.streamSuppressed = false;
+  lastSec = -1;
 
-  const streamWindowBefore =
-    !celebration.active &&
-    left > 0 &&
-    left <= CONFIG.streamStartMinutesBefore * 60 * 1000;
-
-  const streamWindowAfter =
-    celebration.active &&
-    celebration.elapsed <= CONFIG.streamAfterMidnightMs;
-
-  const autoShould = streamWindowBefore || streamWindowAfter;
-
-  if (!autoShould) state.streamSuppressed = false;
-
-  if (!state.streamActive) {
-    if (state.streamForced) {
-      startStream(true);
-    } else if (autoShould && !state.streamSuppressed) {
-      startStream(false);
-    }
-  } else {
-    if (!state.streamForced && !autoShould) {
-      stopStream();
-    }
-  }
-
-  requestAnimationFrame(frame);
+  dateModal.hidden = true;
 }
 
 /* =====================================================================
@@ -1614,7 +1975,7 @@ function blockPlayerKeys(e) {
 
   const target = e.target;
   if (target && target.closest &&
-      target.closest('input, select, textarea, button, .settings, .admin')) {
+      target.closest('input, select, textarea, button, .settings, .admin, .admin-fab, .date-modal')) {
     return;
   }
 
@@ -1639,82 +2000,100 @@ function blockPlayerKeys(e) {
   }
 }
 
-/* =====================================================================
-   СОБЫТИЯ
-   ===================================================================== */
+function applyAdminVisibility() {
+  if (!ENABLE_ADMIN_MODE) {
+    adminPanel.hidden = true;
+    adminFab.hidden = true;
+    return;
+  }
+  adminPanel.hidden = state.adminCollapsed;
+  adminFab.hidden = !state.adminCollapsed;
+}
+
 function bindEvents() {
-  gearBtn.addEventListener('click', () => {
-    settingsPanel.hidden = !settingsPanel.hidden;
-  });
+  if (gearBtn) {
+    gearBtn.addEventListener('click', () => {
+      settingsPanel.hidden = !settingsPanel.hidden;
+    });
+  }
 
-  themeSelectUser.addEventListener('change', (e) => {
-    applyTheme(e.target.value);
-  });
+  if (themeSelectUser) {
+    themeSelectUser.addEventListener('change', (e) => {
+      applyTheme(e.target.value);
+      applyTimeMood(document.body.classList.contains('is-newyear') ? 0 : lastLeft);
+    });
+  }
 
-  snowSelectUser.addEventListener('change', (e) => {
-    state.snow = e.target.value;
-    saveState();
-    startSnow();
-  });
+  if (snowSelectUser) {
+    snowSelectUser.addEventListener('change', (e) => {
+      state.snow = e.target.value;
+      saveState();
+      startSnow();
+    });
+  }
 
-  regionSelectUser.addEventListener('change', (e) => {
-    state.region = e.target.value;
-    saveState();
-    updateRegionLabels();
-    if (state.streamActive) {
-      const wasActivated = state.streamActivated;
-      const wasForced = state.streamForced;
-      stopStream();
-      if (wasForced) {
-        startStream(true);
+  if (regionSelectUser) {
+    regionSelectUser.addEventListener('change', (e) => {
+      state.region = e.target.value;
+      saveState();
+      updateRegionLabels();
+      if (state.streamActive) {
+        const wasForced = state.streamForced;
+        stopStream();
+        if (wasForced) startStream(true);
+        else startStream(false);
+      }
+    });
+  }
+
+  if (sourceSelectUser) {
+    sourceSelectUser.addEventListener('change', (e) => {
+      state.sourceMode = e.target.value;
+      saveState();
+      updateVolumeUI();
+
+      if (state.streamActive) {
+        const wasForced = state.streamForced;
+        stopStream();
+        if (wasForced) startStream(true);
+        else startStream(false);
       } else {
-        startStream(false);
+        loadStream();
       }
-      if (wasActivated) {
-        // оставляем оверлей, пользователь снова нажмёт «Включить»
-      }
-    }
-  });
+    });
+  }
 
-  sourceSelectUser.addEventListener('change', (e) => {
-    state.sourceMode = e.target.value === 'iframe' ? 'iframe' : 'hls';
-    saveState();
-    updateVolumeUI();
+  if (moodCheck) {
+    moodCheck.addEventListener('change', (e) => {
+      state.autoMood = e.target.checked;
+      saveState();
+      applyTimeMood(document.body.classList.contains('is-newyear') ? 0 : lastLeft);
+    });
+  }
 
-    if (state.streamActive) {
-      const wasForced = state.streamForced;
-      stopStream();
-      if (wasForced) startStream(true);
-      else startStream(false);
-    } else {
-      loadStream();
-    }
-  });
+  if (muteBtn) {
+    muteBtn.addEventListener('click', () => {
+      state.muted = !state.muted;
+      if (state.streamActivated) applyVolumeToVideo(false);
+      updateVolumeUI();
+      saveState();
+    });
+  }
 
-  moodCheck.addEventListener('change', (e) => {
-    state.autoMood = e.target.checked;
-    saveState();
-  });
+  if (volumeRange) {
+    volumeRange.addEventListener('input', (e) => {
+      const v = Math.min(1, Math.max(0, parseFloat(e.target.value) || 0));
+      state.volume = v;
+      if (v > 0) state.muted = false;
+      if (state.streamActivated) applyVolumeToVideo(false);
+      updateVolumeUI();
+      saveState();
+    });
+  }
 
-  muteBtn.addEventListener('click', () => {
-    if (state.sourceMode === 'iframe') return;
-    state.muted = !state.muted;
-    applyVolumeToVideo();
-    updateVolumeUI();
-    saveState();
-  });
-
-  volumeRange.addEventListener('input', (e) => {
-    if (state.sourceMode === 'iframe') return;
-    const v = Math.min(1, Math.max(0, parseFloat(e.target.value)));
-    state.volume = v;
-    if (v > 0) state.muted = false;
-    applyVolumeToVideo();
-    updateVolumeUI();
-    saveState();
-  });
-
-  activateBtn.addEventListener('click', activateStream);
+  if (activateBtn) {
+    activateBtn.addEventListener('click', activateStream);
+  }
 
   window.addEventListener('resize', () => {
     snowResize();
@@ -1723,96 +2102,139 @@ function bindEvents() {
     }
   });
 
-  /* Блокировка клавиш */
   window.addEventListener('keydown', blockPlayerKeys, true);
   window.addEventListener('keyup', blockPlayerKeys, true);
 
-  /* Блокировка контекстного меню и кликов по потоку */
-  streamWrap.addEventListener('contextmenu', (e) => e.preventDefault());
-  streamWrap.addEventListener('dblclick', (e) => e.preventDefault());
+  if (streamWrap) {
+    streamWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+    streamWrap.addEventListener('dblclick', (e) => e.preventDefault());
+  }
 
-  /* Видео: запрет паузы и перемотки */
-  streamVideo.addEventListener('pause', () => {
-    if (!state.streamActive || !state.streamActivated) return;
-    if (state.sourceMode !== 'hls') return;
-    if (streamWrap.hidden) return;
-    setTimeout(() => {
-      if (state.streamActive && state.streamActivated && !streamVideo.hidden) {
-        streamVideo.play().catch(() => {});
+  if (streamVideo) {
+    streamVideo.addEventListener('pause', () => {
+      if (!state.streamActive || !state.streamActivated) return;
+      if (streamWrap.hidden) return;
+      setTimeout(() => {
+        if (state.streamActive && state.streamActivated && !streamVideo.hidden) {
+          streamVideo.play().catch(() => {});
+        }
+      }, 60);
+    });
+
+    streamVideo.addEventListener('seeking', () => {
+      if (!allowSeek && state.streamActive && state.streamActivated) {
+        jumpVideoToLive();
       }
-    }, 60);
-  });
+    });
+  }
 
-  streamVideo.addEventListener('seeking', () => {
-    if (!allowSeek && state.streamActive && state.streamActivated && state.sourceMode === 'hls') {
-      jumpVideoToLive();
-    }
-  });
-
-  /* Возврат на вкладку — подтягиваем прямой эфир */
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     if (!state.streamActive || !state.streamActivated) return;
 
-    if (state.sourceMode === 'hls') {
-      jumpVideoToLive();
-      if (streamVideo.paused) streamVideo.play().catch(() => {});
-    } else if (state.sourceMode === 'iframe') {
-      // Для официального iframe не можем проверить отставание —
-      // перезагружаем страницу при возврате, чтобы вернуться к live.
-      streamFrame.src = 'https://www.1tv.ru/live?autoplay=1';
-    }
+    jumpVideoToLive();
+    if (streamVideo.paused) streamVideo.play().catch(() => {});
   });
 
-  /* Периодическая сверка с live */
   setInterval(syncLive, CONFIG.liveSyncIntervalMs);
 
   if (ENABLE_ADMIN_MODE) {
-    adminPanel.hidden = false;
+    if (adminCollapseBtn) {
+      adminCollapseBtn.addEventListener('click', () => {
+        state.adminCollapsed = true;
+        applyAdminVisibility();
+        saveState();
+      });
+    }
 
-    adminPanel.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-shift]');
-      if (btn) shiftTime(Number(btn.dataset.shift));
-    });
+    if (adminFab) {
+      adminFab.addEventListener('click', () => {
+        state.adminCollapsed = false;
+        applyAdminVisibility();
+        saveState();
+      });
+    }
 
-    toMidnight.addEventListener('click', () => jumpToLeft(5 * 60 * 1000));
-    resetTime.addEventListener('click', resetTimeOffset);
+    if (adminPanel) {
+      adminPanel.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-shift]');
+        if (btn) shiftTime(Number(btn.dataset.shift));
+      });
+    }
 
-    toggleStream.addEventListener('click', () => {
-      if (state.streamActive) {
-        stopStream();
-        state.streamSuppressed = true;
-      } else {
+    if (toMidnight) {
+      toMidnight.addEventListener('click', () => jumpToLeft(5 * 60 * 1000));
+    }
+    if (resetTime) {
+      resetTime.addEventListener('click', resetTimeOffset);
+    }
+
+    if (openDateBtn) {
+      openDateBtn.addEventListener('click', showDateModal);
+    }
+
+    if (dateCancel) {
+      dateCancel.addEventListener('click', () => {
+        dateError.textContent = '';
+        dateModal.hidden = true;
+      });
+    }
+
+    if (dateApply) {
+      dateApply.addEventListener('click', applyDateFromMenu);
+    }
+
+    if (dateModal) {
+      dateModal.addEventListener('click', (e) => {
+        if (e.target === dateModal) {
+          dateError.textContent = '';
+          dateModal.hidden = true;
+        }
+      });
+    }
+
+    if (toggleStream) {
+      toggleStream.addEventListener('click', () => {
+        if (state.streamActive) {
+          stopStream();
+          state.streamSuppressed = true;
+        } else {
+          state.streamSuppressed = false;
+          startStream(true);
+        }
+      });
+    }
+
+    if (resetSettings) {
+      resetSettings.addEventListener('click', () => {
+        state.theme = 'aurora';
+        state.snow = 'medium';
+        state.region = detectRegionKey();
+        state.autoMood = true;
+        state.sourceMode = 'ru';
+        state.volume = 1;
+        state.muted = false;
+        state.offsetMs = 0;
+        state.streamForced = false;
         state.streamSuppressed = false;
-        startStream(true);
-      }
-    });
+        state.adminCollapsed = false;
+        dateModal.hidden = true;
+        lastSec = -1;
+        resetStreamAttempts();
 
-    resetSettings.addEventListener('click', () => {
-      state.theme = 'aurora';
-      state.snow = 'medium';
-      state.region = detectRegionKey();
-      state.autoMood = true;
-      state.sourceMode = 'hls';
-      state.volume = 1;
-      state.muted = false;
-      state.offsetMs = 0;
-      state.streamForced = false;
-      state.streamSuppressed = false;
-
-      applyTheme(state.theme);
-      snowSelectUser.value = state.snow;
-      regionSelectUser.value = state.region;
-      sourceSelectUser.value = state.sourceMode;
-      moodCheck.checked = true;
-      updateVolumeUI();
-      saveState();
-      updateRegionLabels();
-      startSnow();
-      if (state.streamActive) loadStream();
-    });
-  } else {
-    adminPanel.hidden = true;
+        applyTheme(state.theme);
+        snowSelectUser.value = state.snow;
+        regionSelectUser.value = state.region;
+        sourceSelectUser.value = state.sourceMode;
+        moodCheck.checked = true;
+        updateVolumeUI();
+        saveState();
+        updateRegionLabels();
+        startSnow();
+        applyAdminVisibility();
+        if (state.streamActive) loadStream();
+      });
+    }
   }
 }
 
@@ -1820,22 +2242,27 @@ function bindEvents() {
    СТАРТ
    ===================================================================== */
 function init() {
-  loadState();
+  try { loadState(); } catch (e) { console.warn(e); }
 
-  applyTheme(state.theme);
-  snowSelectUser.value = state.snow;
-  themeSelectUser.value = state.theme;
-  moodCheck.checked = state.autoMood;
-  sourceSelectUser.value = state.sourceMode;
-  updateVolumeUI();
+  try { applyTheme(state.theme); } catch (e) { console.warn(e); }
 
-  buildGarland();
-  fillRegionSelects();
-  snowResize();
-  startSnow();
+  try {
+    if (snowSelectUser) snowSelectUser.value = state.snow;
+    if (themeSelectUser) themeSelectUser.value = state.theme;
+    if (moodCheck) moodCheck.checked = state.autoMood;
+  } catch (e) { console.warn(e); }
 
-  bindEvents();
-  requestAnimationFrame(frame);
+  try { fillSourceSelect(); } catch (e) { console.warn(e); }
+  try { updateVolumeUI(); } catch (e) { console.warn(e); }
+  try { buildDateSelects(); } catch (e) { console.warn(e); }
+  try { buildGarland(); } catch (e) { console.warn(e); }
+  try { fillRegionSelects(); } catch (e) { console.warn(e); }
+  try { snowResize(); } catch (e) { console.warn(e); }
+  try { startSnow(); } catch (e) { console.warn(e); }
+  try { bindEvents(); } catch (e) { console.warn(e); }
+  try { applyAdminVisibility(); } catch (e) { console.warn(e); }
+
+  frame();
 }
 
 init();
